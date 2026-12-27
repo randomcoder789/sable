@@ -1,33 +1,137 @@
-name: Sync server fix
+name: Build desktop app
 
 on:
-  workflow_dispatch:
   push:
     branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  sync-fix:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch the updated server.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Self-test
+        run: python -m sable.selftest
+      - name: Smoke test
+        run: python tools/smoke_v2.py
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Build Sable.exe
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name Sable --add-data "web;web" --add-data "sable/rules;sable/rules" app.py
+      - name: Check the build output
+        run: dir dist
+      - name: Run Sable.exe on Windows (same start as a double-click)
+        shell: pwsh
         run: |
-          set -euo pipefail
-          ok=0
-          for url in "https://envs.sh/ZTOCWTQQ.zip" "https://ntfy.sh/file/f0cSOw8BeLWJ.zip"; do
-            if curl -fsSL --retry 3 --max-time 60 -o /tmp/fix.zip "$url"; then ok=1; break; fi
-          done
-          test "$ok" = 1
-          unzip -q -o /tmp/fix.zip -d /tmp/fix
-          cp /tmp/fix/sable/server.py sable/server.py
-          grep -c "ConnectionAbortedError" sable/server.py
-      - name: Commit the fix to main
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sable/server.py
-          if git diff --cached --quiet; then echo "Already up to date"; else git commit -m "Ignore aborted connections in the local server"; git push origin HEAD:main; fi
+          $ErrorActionPreference = "Stop"
+          $logFile = Join-Path $env:RUNNER_TEMP "exe-test.txt"
+          function Log($m) { $line = "$(Get-Date -Format o) $m"; Write-Host $line; Add-Content -Path $logFile -Value $line }
+          $base = Join-Path $env:LOCALAPPDATA "Sable"
+          $data = Join-Path $base "data"
+          try {
+            if (Test-Path $base) { Remove-Item -Recurse -Force $base }
+            $exe = (Resolve-Path "dist\Sable.exe").Path
+            Log "exe: $exe ($((Get-Item $exe).Length) bytes)"
+            Start-Process -FilePath $exe
+            $st = $null
+            for ($i = 0; $i -lt 90; $i++) {
+              Start-Sleep -Seconds 1
+              try {
+                $r = Invoke-RestMethod -Uri "http://127.0.0.1:8765/api/status" -TimeoutSec 3
+                if ($r.ok -and $r.data.version) { $st = $r.data; break }
+              } catch { $st = $null }
+            }
+            if (-not $st) {
+              $log = Join-Path $base "sable.log"
+              if (Test-Path $log) { Log ("sable.log: " + (Get-Content $log -Raw)) }
+              throw "Sable.exe did not start its local server on http://127.0.0.1:8765/"
+            }
+            Log "status: app=$($st.app) version=$($st.version) mode=$($st.mode) data=$($st.data_dir)"
+            if ($st.version -ne "2.3.0" -or $st.mode -ne "server") { throw "wrong status: $($st | ConvertTo-Json -Compress)" }
+            if ($st.data_dir -ne $data) { throw "unexpected data folder: $($st.data_dir)" }
+            $html = (Invoke-WebRequest -Uri "http://127.0.0.1:8765/" -TimeoutSec 15 -UseBasicParsing).Content
+            if ($html -notmatch "<title>Sable</title>") { throw "web UI not served" }
+            $css = Invoke-WebRequest -Uri "http://127.0.0.1:8765/a6/styles.css" -TimeoutSec 15 -UseBasicParsing
+            if ($css.StatusCode -ne 200 -or $css.Content -notmatch "Flux") { throw "UI styles not served" }
+            Log "web UI served: index.html + styles.css"
+            $settings = (Invoke-RestMethod -Uri "http://127.0.0.1:8765/api/settings" -TimeoutSec 15).data.settings
+            Log "key store: $($settings.key_store.backend) - $($settings.key_store.label)"
+            if ($settings.key_store.backend -ne "windows") { throw "key store is not Windows Credential Manager: $($settings.key_store.backend)" }
+            if (-not (Test-Path (Join-Path $data "sable.db"))) { throw "database not created in $data" }
+            $token = "h1-exe-test-token-12345"
+            $orkey = "sk-or-v1-exe-test-key-12345"
+            $body = @{ hackerone_token = $token; openrouter_key = $orkey } | ConvertTo-Json
+            $res = (Invoke-RestMethod -Uri "http://127.0.0.1:8765/api/settings" -Method Post -ContentType "application/json" -Body $body -TimeoutSec 20).data
+            if (-not $res.settings.bounty.hackerone_token.saved) { throw "HackerOne token not saved" }
+            if (-not $res.settings.bounty.hackerone_token.masked) { throw "HackerOne token not masked" }
+            if (-not $res.settings.openrouter.key.saved) { throw "OpenRouter key not saved" }
+            if (($res | ConvertTo-Json -Depth 12) -match [regex]::Escape($token)) { throw "token echoed in the settings response" }
+            Log "saved HackerOne + OpenRouter keys from the exe; both masked"
+            $creds = (cmdkey /list | Out-String)
+            Log ("cmdkey Sable entries: " + (($creds -split "`n" | Select-String -Pattern "Sable" | Out-String).Trim()))
+            foreach ($name in @("Sable:hackerone_token", "Sable:openrouter_key")) {
+              if ($creds -notmatch [regex]::Escape($name)) { throw "key store entry missing: $name" }
+            }
+            $leaks = Get-ChildItem $base -File -Recurse -ErrorAction SilentlyContinue | Select-String -Pattern $token, $orkey -SimpleMatch -List
+            if ($leaks) { throw "API key found in the data folder: $($leaks.Path -join ', ')" }
+            if (Test-Path (Join-Path $data "secrets.json")) { throw "fallback secrets.json must not exist when Credential Manager works" }
+            Log "data folder has no API key text and no fallback secrets.json"
+            $clear = @{ clear_hackerone_token = $true; clear_openrouter_key = $true } | ConvertTo-Json
+            Invoke-RestMethod -Uri "http://127.0.0.1:8765/api/settings" -Method Post -ContentType "application/json" -Body $clear -TimeoutSec 20 | Out-Null
+            $creds2 = (cmdkey /list | Out-String)
+            if ($creds2 -match [regex]::Escape("Sable:hackerone_token")) { throw "test key still in Credential Manager after clearing" }
+            Log "test keys cleared from Windows Credential Manager"
+            Log "Sable.exe test passed"
+          } catch {
+            Log ("ERROR: " + ($_ | Out-String))
+            $log = Join-Path $base "sable.log"
+            if (Test-Path $log) { Log ("sable.log: " + (Get-Content $log -Raw)) }
+            throw
+          } finally {
+            Get-Process Sable -ErrorAction SilentlyContinue | Stop-Process -Force
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Sable-Windows-logs
+          path: ${{ runner.temp }}/exe-test.txt
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Sable-Windows
+          path: dist/Sable.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/Sable-Windows/Sable.exe
