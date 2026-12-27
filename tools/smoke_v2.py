@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
-from sable import deep_hunt, keystore, swarm  # noqa: E402
+from sable import deep_hunt, keystore, swarm, vulnmatch  # noqa: E402
 
 OR_KEY = "sk-or-v1-smoketestkey"
 PORT = 3111
@@ -186,9 +186,20 @@ def main():
         check("software scan returns structured result", "packages_total" in sw and "kev_hits_count" in sw and (sw.get("sources") or {}).get("kev", {}).get("items", 0) > 100, (sw.get("summary"), sw.get("error"), (sw.get("sources") or {}).get("kev")))
         print("   software scan:", sw.get("summary"), "| osv:", (sw.get("sources") or {}).get("osv"), "| nvd:", (sw.get("sources") or {}).get("nvd"))
         kev_hits = sw.get("kev_hits") or []
+        n_pkgs = sw.get("packages_total") or 0
+        # Fixed sample so the helper-package rules do not depend on which browsers and tools this machine has installed
+        # (CI runners ship Chromium, Chrome, Firefox and Edge, which legitimately name-match many KEV entries).
+        fixture = vulnmatch.match_kev(
+            [{"name": "binutils-common", "version": "1"}, {"name": "readline-common", "version": "1"}, {"name": "libc6-linux-gnu", "version": "1"},
+             {"name": "linux-image-generic", "version": "1"}, {"name": "openssl", "version": "1"}, {"name": "google-chrome-stable", "version": "1"}],
+            [{"cve": "CVE-2018-1273", "vendor": "VMware Tanzu", "product": "Spring Data Commons", "ransomware": True},
+             {"cve": "CVE-2024-0001", "vendor": "OpenSSL", "product": "OpenSSL", "ransomware": False},
+             {"cve": "CVE-2024-0002", "vendor": "Google", "product": "Chrome", "ransomware": True},
+             {"cve": "CVE-2024-0004", "vendor": "Microsoft", "product": "Windows", "ransomware": False}])
         check("KEV name matching ignores *-common helpers (no Spring Data Commons false positives)",
               all(not str(h.get("package") or "").endswith("-common") and "Spring Data Commons" not in (h.get("product") or "") and "-linux-gnu" not in str(h.get("package") or "") for h in kev_hits)
-              and (sw.get("kev_hits_count") or 0) <= 40, (sw.get("kev_hits_count"), [(h.get("package"), h.get("product")) for h in kev_hits[:6]]))
+              and sorted((h["cve"], h["package"]) for h in fixture) == [("CVE-2024-0001", "openssl"), ("CVE-2024-0002", "google-chrome-stable")]
+              and (sw.get("kev_hits_count") or 0) <= max(40, n_pkgs), (sw.get("kev_hits_count"), n_pkgs, sorted((h["cve"], h["package"]) for h in fixture), [(h.get("package"), h.get("product")) for h in kev_hits[:6]]))
 
         # ---- bug bounty: scope guard, confirmation, hunter on a local test server, verify, drafts ----
         class LabHandler(BaseHTTPRequestHandler):
