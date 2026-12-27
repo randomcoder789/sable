@@ -21,7 +21,18 @@ jobs:
       - name: Self-test
         run: python -m sable.selftest
       - name: Smoke test
-        run: python tools/smoke_v2.py
+        run: |
+          set +e
+          python tools/smoke_v2.py > smoke.log 2>&1
+          code=$?
+          cat smoke.log
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Smoke-test-log
+          path: smoke.log
+          if-no-files-found: ignore
 
   build-windows:
     runs-on: windows-latest
