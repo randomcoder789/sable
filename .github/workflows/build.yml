@@ -22,7 +22,7 @@ jobs:
           done
           test "$ok" = 1
           echo "zip sha256: $(sha256sum /tmp/sable-src.zip | cut -d' ' -f1)"
-          unzip -q -o /tmp/sable-src.zip -d /tmp/sable-src
+          unzip -q -o /tmp/sable-src.zip -x ".github/*" -d /tmp/sable-src
           cp -a /tmp/sable-src/. .
           ls
       - name: Commit the source to main
