@@ -1,0 +1,518 @@
+{
+  "version": 1,
+  "secret_rules": [
+    {
+      "id": "private_key_block",
+      "title": "Private key block",
+      "severity": "critical",
+      "regex": "-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP |ENCRYPTED )?PRIVATE KEY-----",
+      "why": "A private key is embedded in the code. Anyone who reads the file or its history can impersonate the key's owner or decrypt traffic.",
+      "advice": "Remove the key from the code, revoke or rotate it now, and keep keys in a secrets manager or the OS keychain. Check git history for the leaked key.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "aws_access_key_id",
+      "title": "AWS access key ID",
+      "severity": "high",
+      "regex": "\\b(?:AKIA|ASIA)[0-9A-Z]{16}\\b",
+      "why": "An AWS access key ID is hard-coded. Together with its secret key it gives access to the AWS account, limited only by that key's permissions.",
+      "advice": "Disable or rotate the key in AWS IAM, review CloudTrail for misuse, and load credentials from environment variables or IAM roles instead.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "aws_secret_access_key",
+      "title": "AWS secret access key",
+      "severity": "critical",
+      "regex": "(?i)aws.{0,24}(?:secret|private).{0,24}['\\\"]?[ \\t]*[:=][ \\t]*['\\\"]([A-Za-z0-9/+=]{40})['\\\"]",
+      "why": "An AWS secret access key appears to be assigned in the code. A leaked secret key lets an attacker sign AWS API requests.",
+      "advice": "Rotate the access key pair in AWS IAM immediately, review CloudTrail logs, and move credentials to environment variables or a secrets manager.",
+      "min_entropy": 0.0,
+      "value_group": 1,
+      "evidence_mode": "generic"
+    },
+    {
+      "id": "github_token",
+      "title": "GitHub access token",
+      "severity": "critical",
+      "regex": "\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,255}\\b|\\bgithub_pat_[A-Za-z0-9_]{20,255}\\b",
+      "why": "A GitHub token is hard-coded. It can grant access to repositories, packages, or the account depending on its scopes.",
+      "advice": "Revoke the token in GitHub settings, check audit logs for unexpected use, and use a secrets store or GitHub Actions secrets instead.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "gitlab_pat",
+      "title": "GitLab personal access token",
+      "severity": "high",
+      "regex": "\\bglpat-[A-Za-z0-9_\\-]{20,}\\b",
+      "why": "A GitLab access token is hard-coded and can read or modify projects allowed by its scopes.",
+      "advice": "Revoke the token in GitLab, review the user's activity log, and store tokens in CI/CD variables or a secrets manager.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "slack_token",
+      "title": "Slack API token",
+      "severity": "high",
+      "regex": "\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b|\\bxapp-\\d-[A-Za-z0-9-]{20,}\\b",
+      "why": "A Slack API token is hard-coded. It can read messages or act in the Slack workspace depending on scopes.",
+      "advice": "Revoke the token in the Slack API dashboard, review app activity, and keep tokens in a secrets manager.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "slack_webhook",
+      "title": "Slack webhook URL",
+      "severity": "high",
+      "regex": "https://hooks\\.slack\\.com/services/T[A-Za-z0-9_]+/B[A-Za-z0-9_]+/[A-Za-z0-9_]+",
+      "why": "A Slack incoming-webhook URL is hard-coded. Anyone with this URL can post messages into the workspace channel.",
+      "advice": "Regenerate the webhook in Slack, remove the URL from the code, and load it from an environment variable.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "stripe_live_key",
+      "title": "Stripe live secret key",
+      "severity": "critical",
+      "regex": "\\b(?:sk|rk)_live_[0-9A-Za-z]{20,}\\b",
+      "why": "A Stripe live-mode key is hard-coded. It can create charges, read customer data, or move money depending on its type.",
+      "advice": "Roll the key in the Stripe dashboard immediately, review recent API activity, and keep live keys only on a server-side secrets store.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "openai_api_key",
+      "title": "OpenAI-style API key",
+      "severity": "high",
+      "regex": "\\bsk-(?!ant-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_\\-]{32,}\\b",
+      "why": "An API key for an AI service is hard-coded. A leaked key can be abused to run up bills or access account data.",
+      "advice": "Revoke the key in the provider dashboard, review usage, and load the new key from an environment variable or secrets manager.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "anthropic_api_key",
+      "title": "Anthropic API key",
+      "severity": "high",
+      "regex": "\\bsk-ant-[A-Za-z0-9_\\-]{20,}\\b",
+      "why": "An Anthropic API key is hard-coded. A leaked key can be abused to run up bills or access account data.",
+      "advice": "Revoke the key in the Anthropic console, review usage, and load the new key from an environment variable or secrets manager.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "huggingface_token",
+      "title": "Hugging Face access token",
+      "severity": "high",
+      "regex": "\\bhf_[A-Za-z0-9]{30,}\\b",
+      "why": "A Hugging Face token is hard-coded. It can access private models, datasets, or your account depending on its role.",
+      "advice": "Revoke the token in Hugging Face settings, review access, and use environment variables or a secrets store.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "google_api_key",
+      "title": "Google API key",
+      "severity": "medium",
+      "regex": "\\bAIza[0-9A-Za-z_\\-]{35}\\b",
+      "why": "A Google API key is hard-coded. If the key is not restricted, it can be used from anywhere and billed to your project.",
+      "advice": "Restrict the key by API, referrer, or IP in Google Cloud Console and consider rotating it. Load keys from configuration, not source.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "sendgrid_key",
+      "title": "SendGrid API key",
+      "severity": "high",
+      "regex": "\\bSG\\.[A-Za-z0-9_\\-]{22}\\.[A-Za-z0-9_\\-]{43}\\b",
+      "why": "A SendGrid API key is hard-coded. It can send email as your domain and change templates or contacts.",
+      "advice": "Delete the key in SendGrid, create a restricted replacement, and store it in a secrets manager.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "twilio_api_key",
+      "title": "Twilio API key (SID)",
+      "severity": "high",
+      "regex": "\\bSK[0-9a-f]{32}\\b",
+      "context_regex": "(?i)twilio",
+      "why": "A Twilio API key SID is hard-coded next to Twilio context. Combined with its secret it can control calls, SMS, and billing.",
+      "advice": "Delete the key in Twilio Console, rotate the secret, and store both in environment variables or a secrets manager.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "npm_token",
+      "title": "npm access token",
+      "severity": "high",
+      "regex": "\\bnpm_[A-Za-z0-9]{36}\\b",
+      "why": "An npm token is hard-coded. It can publish packages or read private packages for your account.",
+      "advice": "Revoke the token on npmjs.com, check recently published packages, and use a project-scoped automation token stored as a CI secret.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "pypi_token",
+      "title": "PyPI API token",
+      "severity": "high",
+      "regex": "\\bpypi-AgE[A-Za-z0-9_\\-]{40,}\\b",
+      "why": "A PyPI API token is hard-coded. It can publish releases to your projects.",
+      "advice": "Revoke the token on pypi.org, review recent releases, and store the replacement as a CI secret.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "discord_webhook",
+      "title": "Discord webhook URL",
+      "severity": "high",
+      "regex": "https://(?:canary\\.|ptb\\.)?discord(?:app)?\\.com/api/webhooks/\\d{5,25}/[A-Za-z0-9_\\-]{50,}\\b",
+      "why": "A Discord webhook URL is hard-coded. Anyone with it can post messages or files into the channel.",
+      "advice": "Delete the webhook in Discord channel settings, create a new one, and load its URL from an environment variable.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "telegram_bot_token",
+      "title": "Telegram bot token",
+      "severity": "high",
+      "regex": "\\b\\d{8,10}:AA[A-Za-z0-9_\\-]{33}\\b",
+      "why": "A Telegram bot token is hard-coded. Anyone with it can control the bot and read its messages.",
+      "advice": "Revoke the token with BotFather (/revoke), review bot activity, and store the new token as a secret.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "db_url_password",
+      "title": "Database or broker URL with password",
+      "severity": "high",
+      "regex": "\\b(?:postgres(?:ql)?|mysql|mongodb(?:\\+srv)?|redis|rediss|amqp|amqps|mssql)://[^\\s:@/'\\\"]{1,64}:[^\\s@/'\\\"]{1,128}@[^\\s'\\\"]+",
+      "why": "A connection URL with an embedded password is hard-coded. Anyone with the file can connect to the database or message broker.",
+      "advice": "Change the password, remove it from source and git history, and build the URL from environment variables or a secrets manager.",
+      "evidence_mode": "url"
+    },
+    {
+      "id": "http_basic_auth_url",
+      "title": "URL with embedded credentials",
+      "severity": "high",
+      "regex": "\\bhttps?://[^\\s:@/'\\\"]{1,64}:[^\\s@/'\\\"]{1,128}@[A-Za-z0-9.\\-]+",
+      "why": "A URL contains a user name and password in clear text. Credentials in URLs leak into logs, browser history, and proxy records.",
+      "advice": "Change the password, remove the URL from source and history, and use an authorization header or a token store.",
+      "evidence_mode": "url"
+    },
+    {
+      "id": "azure_storage_account_key",
+      "title": "Azure storage account key",
+      "severity": "high",
+      "regex": "(?i)AccountKey\\s*=\\s*[A-Za-z0-9+/=]{40,}",
+      "why": "An Azure Storage account key is hard-coded. It gives full access to every container and table in the storage account.",
+      "advice": "Rotate the key in the Azure portal, review storage access logs, and switch to managed identity or short-lived SAS tokens.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "jwt_token",
+      "title": "JSON Web Token",
+      "severity": "medium",
+      "regex": "\\beyJ[A-Za-z0-9_\\-]{8,}\\.eyJ[A-Za-z0-9_\\-]{8,}\\.[A-Za-z0-9_\\-]{8,}\\b",
+      "why": "A JSON Web Token is hard-coded. If it is still valid, anyone can reuse it to act as the token's subject until it expires.",
+      "advice": "Check what the token grants and revoke or rotate its signing key or session. Do not commit live tokens; use short-lived tokens at runtime.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "digitalocean_token",
+      "title": "DigitalOcean access token",
+      "severity": "high",
+      "regex": "\\bdo[op]_v1_[a-f0-9]{64}\\b",
+      "why": "A DigitalOcean API token is hard-coded. It can manage or destroy your droplets and other resources.",
+      "advice": "Revoke the token in the DigitalOcean control panel, review account activity, and store the new token as a secret.",
+      "evidence_mode": "mask"
+    },
+    {
+      "id": "generic_secret_assignment",
+      "title": "Hard-coded secret or password",
+      "kind": "generic_assignment",
+      "severity": "medium",
+      "regex": "(?i)['\\\"]?(?:[A-Za-z_][\\w.\\-]{0,40})?(api[_\\-]?key|secret|token|passw(?:or)?d|pwd)['\\\"]?\\s*[:=]\\s*['\\\"]([^'\\\"\\s]{8,160})['\\\"]",
+      "value_group": 2,
+      "key_group": 1,
+      "min_entropy": 3.3,
+      "why": "A password, token, or API key appears to be stored as a literal in the code with enough randomness to look real.",
+      "advice": "Move the value into an environment variable or secrets manager, rotate it if it was ever committed, and add the file pattern to .gitignore.",
+      "evidence_mode": "generic"
+    }
+  ],
+  "code_rules": [
+    {
+      "id": "py_sql_injection",
+      "title": "SQL query built with string formatting (possible SQL injection)",
+      "severity": "high",
+      "extensions": [
+        ".py"
+      ],
+      "regex": "\\.(?:execute|executemany|raw)\\s*\\(\\s*(?:f[\\\"']|[\\\"'][^\\\"']*[\\\"']\\s*(?:%|\\+|\\.format\\())",
+      "why": "A SQL statement is assembled with an f-string, %, +, or .format(), so user input can change the query.",
+      "advice": "Use parameterised queries: pass placeholders (for example ? or %s) as the query argument and the values as a separate parameters argument."
+    },
+    {
+      "id": "js_sql_injection",
+      "title": "SQL query built with template string or concatenation (possible SQL injection)",
+      "severity": "high",
+      "extensions": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".mjs",
+        ".cjs"
+      ],
+      "regex": "\\.(?:query|execute|raw)\\s*\\(\\s*(?:`[^`]*\\$\\{|[\\\"'][^\\\"']*[\\\"']\\s*(?:\\+|\\.[ \\t]*(?:concat|format)\\())",
+      "why": "A SQL statement is assembled with a template literal, +, or concat(), so user input can change the query.",
+      "advice": "Use placeholders (?) and pass values in the params array. Never join user input into SQL text."
+    },
+    {
+      "id": "php_sql_injection",
+      "title": "SQL query containing a PHP variable (possible SQL injection)",
+      "severity": "high",
+      "extensions": [
+        ".php"
+      ],
+      "regex": "\\b(?:mysql_query|mysqli_query|pg_query)\\s*\\(\\s*(?:\\$[A-Za-z_]\\w*\\s*,\\s*)?[\\\"'][^\\\"']*\\$|\\$[A-Za-z_]\\w*->query\\s*\\(\\s*[\\\"'][^\\\"']*\\$",
+      "why": "A SQL string is built with a PHP variable inside the query text, so user input can change the query.",
+      "advice": "Use prepared statements with PDO or mysqli (bindParam / bind_param) and never interpolate variables into SQL."
+    },
+    {
+      "id": "java_sql_injection",
+      "title": "SQL query built with string concatenation (possible SQL injection)",
+      "severity": "high",
+      "extensions": [
+        ".java",
+        ".kt"
+      ],
+      "regex": "\\.(?:executeQuery|executeUpdate|execute)\\s*\\(\\s*[\\\"'][^\\\"']*[\\\"']\\s*\\+",
+      "why": "A SQL statement is built by concatenating strings, so user input can change the query.",
+      "advice": "Use PreparedStatement with ? placeholders and bind values with setString/setInt."
+    },
+    {
+      "id": "py_shell_true",
+      "title": "Python subprocess called with shell=True",
+      "severity": "high",
+      "extensions": [
+        ".py"
+      ],
+      "regex": "\\bsubprocess\\.(?:run|call|Popen|check_output|check_call)\\s*\\([^\\n]*\\bshell\\s*=\\s*True\\b",
+      "why": "shell=True passes the command through the system shell, so any user-controlled text can run extra commands.",
+      "advice": "Pass the command as a list of arguments with shell=False. If a shell is unavoidable, use shlex.quote and a fixed allowlist."
+    },
+    {
+      "id": "py_os_system_dynamic",
+      "title": "Python os.system/os.popen with a non-literal command",
+      "severity": "high",
+      "extensions": [
+        ".py"
+      ],
+      "regex": "\\bos\\.(?:system|popen)\\s*\\(\\s*(?:f[\\\"']|[A-Za-z_][\\w.]*\\s*[),]|[\\\"'][^\\\"']*[\\\"']\\s*(?:%|\\+|\\.format\\())",
+      "why": "A shell command is built from a variable or formatted string, so user input can inject extra commands.",
+      "advice": "Use subprocess.run with an argument list and shell=False. Validate or quote any value that reaches a command."
+    },
+    {
+      "id": "js_child_process_exec",
+      "title": "Node.js child_process exec with dynamic input",
+      "severity": "high",
+      "extensions": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".mjs",
+        ".cjs"
+      ],
+      "regex": "(?:\\bchild_process\\.(?:exec|execSync)|(?<![.\\w])exec(?:Sync)?)\\s*\\(\\s*(?:`[^`]*\\$\\{|[\\\"'][^\\\"']*[\\\"']\\s*(?:\\$\\{|\\+)|[A-Za-z_$][\\w.$]*\\s*[,)])",
+      "why": "child_process exec runs a command through a shell. A variable or template value in the command lets input inject shell syntax. Review any match.",
+      "advice": "Use execFile or spawn with an argument array and shell:false. Allowlist or validate every value that reaches the command."
+    },
+    {
+      "id": "php_command_exec",
+      "title": "PHP command execution with variable input",
+      "severity": "high",
+      "extensions": [
+        ".php"
+      ],
+      "regex": "\\b(?:shell_exec|system|exec|passthru|popen|proc_open)\\s*\\([^;\\n]*\\$",
+      "why": "A PHP command function receives a variable. If that variable comes from a request, an attacker can run commands on the server.",
+      "advice": "Avoid shell functions for user input. Use escapeshellarg plus a fixed allowlist, or a PHP API that does not invoke a shell."
+    },
+    {
+      "id": "py_eval_exec_dynamic",
+      "title": "Python eval/exec on a non-literal value",
+      "severity": "high",
+      "extensions": [
+        ".py"
+      ],
+      "regex": "(?<![.\\w])(?:eval|exec)\\s*\\(\\s*(?![\\\"'])[^\\n)]",
+      "why": "eval or exec runs text as Python code. If the text can be influenced by a user or a file, it becomes code execution.",
+      "advice": "Replace eval/exec with explicit parsing (ast.literal_eval, json.loads, a dispatch table). Never evaluate untrusted text."
+    },
+    {
+      "id": "js_dynamic_code",
+      "title": "JavaScript eval or new Function with dynamic input",
+      "severity": "medium",
+      "extensions": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".mjs",
+        ".cjs",
+        ".html"
+      ],
+      "regex": "(?<![.\\w])eval\\s*\\(\\s*(?![\\\"'`])|\\bnew\\s+Function\\s*\\(",
+      "why": "eval or new Function runs a string as code. With user-controlled input this leads to cross-site scripting or code execution. Review each match.",
+      "advice": "Use JSON.parse for data and explicit functions for logic. If eval is unavoidable, isolate it in a sandbox and never pass user input."
+    },
+    {
+      "id": "php_eval_dynamic",
+      "title": "PHP eval on a variable (dynamic code execution)",
+      "severity": "high",
+      "extensions": [
+        ".php"
+      ],
+      "regex": "\\beval\\s*\\(\\s*(?!\\$_(?:GET|POST|REQUEST|COOKIE|SERVER|FILES))[^;\\n]*\\$",
+      "why": "eval runs a string as PHP code. A variable inside eval can become code execution.",
+      "advice": "Remove eval. Use explicit functions, match/switch dispatch, or json_decode for data."
+    },
+    {
+      "id": "py_pickle_load",
+      "title": "pickle.load/loads deserialises data (possible code execution)",
+      "severity": "high",
+      "extensions": [
+        ".py"
+      ],
+      "regex": "\\b(?:pickle|cPickle|_pickle)\\.loads?\\s*\\(",
+      "why": "Unpickling data can execute arbitrary code. Anyone who can change the pickle bytes can run code in your process.",
+      "advice": "Do not unpickle data from untrusted or network sources. Use JSON, or sign the data and verify the signature before loading."
+    },
+    {
+      "id": "py_yaml_load_unsafe",
+      "title": "yaml.load without SafeLoader",
+      "severity": "high",
+      "extensions": [
+        ".py",
+        ".yml",
+        ".yaml"
+      ],
+      "regex": "\\byaml\\.load\\s*\\((?![^\\n]*SafeLoader)",
+      "why": "yaml.load can construct arbitrary Python objects when no safe loader is used, which allows code execution from a crafted YAML file.",
+      "advice": "Use yaml.safe_load() or yaml.load(data, Loader=yaml.SafeLoader)."
+    },
+    {
+      "id": "php_unserialize_input",
+      "title": "PHP unserialize on a variable (possible object injection)",
+      "severity": "high",
+      "extensions": [
+        ".php"
+      ],
+      "regex": "\\bunserialize\\s*\\([^;\\n]*\\$",
+      "why": "unserialize on user-controlled data can trigger magic methods and lead to object injection or code execution.",
+      "advice": "Use json_decode instead. If serialisation is required, pass ['allowed_classes' => false] and never unserialize raw request data."
+    },
+    {
+      "id": "node_serialize",
+      "title": "node-serialize used (known unsafe deserialisation)",
+      "severity": "high",
+      "extensions": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".mjs",
+        ".cjs"
+      ],
+      "regex": "require\\s*\\(\\s*['\\\"]node-serialize['\\\"]\\s*\\)|\\.unserialize\\s*\\(",
+      "why": "node-serialize's unserialize can run embedded functions from untrusted input.",
+      "advice": "Replace node-serialize with JSON.parse. Never deserialise untrusted data with function-bearing serialisers."
+    },
+    {
+      "id": "tls_verify_disabled",
+      "title": "TLS certificate verification disabled",
+      "severity": "medium",
+      "extensions": null,
+      "regex": "\\bverify\\s*=\\s*False\\b|\\brejectUnauthorized\\s*:\\s*false\\b|\\bssl\\._create_unverified_context\\s*\\(|\\bServerCertificateValidationCallback\\b[^\\n]*=[^\\n]*=>\\s*true|\\bcurl\\b[^\\n]*[ \\t](?:-k|--insecure)\\b|\\bNODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*['\\\"]?0\\b",
+      "why": "Certificate checks are turned off, so anyone on the network path can read or change the 'encrypted' traffic. Review the context.",
+      "advice": "Re-enable verification. If a self-signed certificate is the problem, trust that CA explicitly (for example REQUESTS_CA_BUNDLE or NODE_EXTRA_CA_CERTS)."
+    },
+    {
+      "id": "weak_hash",
+      "title": "Weak hash function (MD5 or SHA-1)",
+      "severity": "medium",
+      "extensions": null,
+      "regex": "\\bhashlib\\.(?:md5|sha1)\\s*\\(|\\bcreateHash\\s*\\(\\s*['\\\"](?:md5|sha1)['\\\"]\\s*\\)|MessageDigest\\.getInstance\\s*\\(\\s*[\\\"'](?:MD5|SHA-1|SHA1)[\\\"']\\s*\\)|\\b(?:md5|sha1)\\s*\\(\\s*\\$[A-Za-z_]*(?:pass|pwd)",
+      "why": "MD5 and SHA-1 are fast and broken for security use. They are unsafe for password hashing or signatures. Review the context.",
+      "advice": "Hash passwords with bcrypt, scrypt, or Argon2id. Use SHA-256 or better for integrity checks. MD5 for cache keys or non-security checksums is acceptable."
+    },
+    {
+      "id": "debug_enabled",
+      "title": "Web framework debug mode enabled",
+      "severity": "low",
+      "extensions": [
+        ".py"
+      ],
+      "regex": "\\b(?:app|application)\\.run\\s*\\([^\\n]*\\bdebug\\s*=\\s*True\\b|^\\s*DEBUG\\s*=\\s*True\\b",
+      "why": "Debug mode shows stack traces and internal settings to visitors, and Flask's debugger can run code if it is reachable.",
+      "advice": "Set debug=False (or DEBUG = os.environ.get('DEBUG') == '1') in any code that can be reached by other people."
+    },
+    {
+      "id": "xss_sink_js",
+      "title": "HTML injection sink (review data source)",
+      "severity": "low",
+      "extensions": [
+        ".js",
+        ".jsx",
+        ".ts",
+        ".tsx",
+        ".mjs",
+        ".cjs",
+        ".html",
+        ".vue",
+        ".svelte"
+      ],
+      "regex": "\\bdangerouslySetInnerHTML\\b|\\.innerHTML\\s*\\+?=\\s*\\S|\\bdocument\\.write\\s*\\(|\\bv-html\\s*=",
+      "why": "innerHTML, document.write, dangerouslySetInnerHTML, and v-html write raw HTML. With user-controlled data this causes cross-site scripting. Review the data source.",
+      "advice": "Use textContent or framework escaping. For real HTML, sanitise it with a maintained library such as DOMPurify first."
+    },
+    {
+      "id": "xss_sink_php",
+      "title": "PHP echoes request data directly (reflected XSS)",
+      "severity": "medium",
+      "extensions": [
+        ".php"
+      ],
+      "regex": "\\b(?:echo|print)\\s+\\$_(?:GET|POST|REQUEST|COOKIE)\\b",
+      "why": "Request data is printed into the HTML page without escaping, so an attacker can inject script into the page.",
+      "advice": "Escape output with htmlspecialchars($value, ENT_QUOTES, 'UTF-8') and validate input."
+    },
+    {
+      "id": "php_webshell_user_input",
+      "title": "PHP request data passed to a code, command, or file function",
+      "severity": "high",
+      "extensions": [
+        ".php"
+      ],
+      "regex": "\\b(?:eval|assert|system|shell_exec|passthru|exec|popen|proc_open|file_put_contents|move_uploaded_file)\\s*\\(\\s*@?\\$_(?:GET|POST|REQUEST|COOKIE|FILES)|\\bpreg_replace\\s*\\(\\s*['\\\"][^'\\\"]*/e[a-z]*['\\\"]",
+      "why": "This is the pattern of a PHP web shell: request data goes straight into eval, a shell function, or a file write.",
+      "advice": "Remove this code. If it was not written by you, treat the host as compromised: isolate it, find the upload path, and rotate its secrets."
+    },
+    {
+      "id": "hardcoded_password_compare",
+      "title": "Hard-coded password or credential default",
+      "severity": "medium",
+      "extensions": null,
+      "regex": "\\b(?:password|passwd|pwd)\\s*==\\s*['\\\"][^'\\\"\\s]{4,}['\\\"]|\\bDEFAULT_(?:PASSWORD|PASSWD|PWD|SECRET|API_KEY|TOKEN)\\s*=\\s*['\\\"][^'\\\"\\s]{4,}['\\\"]",
+      "why": "The code compares against, or defaults to, a fixed password. Anyone who reads the source knows the secret.",
+      "advice": "Remove the literal from source. Store a salted hash (bcrypt/scrypt/Argon2) or require the value from the environment, and rotate the password.",
+      "skip_if_placeholder": true
+    },
+    {
+      "id": "insecure_randomness",
+      "title": "Non-cryptographic random value used for a security purpose",
+      "severity": "low",
+      "extensions": null,
+      "regex": "\\bMath\\.random\\s*\\(|\\brandom\\.(?:random|choice|randint|randrange)\\s*\\(",
+      "context_regex": "(?i)token|secret|password|passwd|otp|session|nonce|reset|api[_-]?key|salt",
+      "why": "Math.random and Python's random module are predictable and must not generate tokens, OTPs, or session IDs.",
+      "advice": "Use secrets.token_urlsafe() / secrets.choice() in Python, or crypto.randomBytes() / crypto.randomUUID() in Node.js."
+    },
+    {
+      "id": "permissive_cors",
+      "title": "Wildcard CORS header",
+      "severity": "low",
+      "extensions": null,
+      "regex": "(?i)Access-Control-Allow-Origin['\\\"]?\\s*[:=,]\\s*['\\\"]?\\*",
+      "why": "Allowing every origin lets any website call this API from a visitor's browser. This is risky if the API uses cookies or sits on a private network.",
+      "advice": "Allowlist the exact origins you need in Access-Control-Allow-Origin. Do not combine a wildcard with credentials."
+    }
+  ]
+}

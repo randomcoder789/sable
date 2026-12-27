@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "description": "Sigma-style log detection rules (lightweight subset) used by Sable's offline log analyzer. Not a full Sigma engine: counts and patterns only.",
+  "rules": [
+    {
+      "id": "ssh_bruteforce", "title": "SSH brute-force attempts", "severity": "high", "mitre": "T1110.001",
+      "kind": "threshold", "pattern": "Failed (?:password|publickey|none) for (?:invalid user )?\\S+ from (\\S+)", "group": 1, "threshold": 5,
+      "description": "One IP produced five or more failed SSH logins.",
+      "advice": "Block or rate-limit the source IP at the firewall. Disable SSH password logins (use keys only), and check whether any login from that IP later succeeded."
+    },
+    {
+      "id": "ssh_invalid_users", "title": "SSH username guessing", "severity": "medium", "mitre": "T1110.001",
+      "kind": "threshold", "pattern": "Invalid user .* from (\\S+)", "group": 1, "threshold": 5,
+      "description": "One IP tried five or more invalid usernames over SSH.",
+      "advice": "Disable SSH password authentication, add rate limiting, and do not expose SSH to the internet unless you need it."
+    },
+    {
+      "id": "ssh_login_after_failures", "title": "Successful SSH login after repeated failures", "severity": "critical", "mitre": "T1078",
+      "kind": "sequence", "fail_pattern": "Failed (?:password|publickey|none) for (?:invalid user )?\\S+ from (\\S+)", "fail_group": 1, "fail_threshold": 5,
+      "success_pattern": "Accepted (?:password|publickey|keyboard-interactive) for (\\S+) from (\\S+)", "success_group": 2,
+      "description": "An IP that failed many SSH logins later logged in successfully.",
+      "advice": "Treat the account as compromised: lock it, rotate its SSH keys and password, check ~/.ssh/authorized_keys and cron jobs, and review what happened after the login."
+    },
+    {
+      "id": "ssh_root_login", "title": "SSH login as root", "severity": "medium", "mitre": "T1078.003",
+      "kind": "line", "patterns": ["Accepted \\S+ for root from"],
+      "description": "Root logged in over SSH.",
+      "advice": "Disable direct root SSH login (PermitRootLogin no) and use a normal account with sudo."
+    },
+    {
+      "id": "sudo_auth_failures", "title": "Repeated sudo failures", "severity": "medium", "mitre": "T1548.003",
+      "kind": "threshold", "pattern": "sudo(?:\\[\\d+\\])?: .*(?:authentication failure|incorrect password attempt|NOT in sudoers|user NOT authorized)", "group": null, "threshold": 3,
+      "description": "Three or more failed or unauthorised sudo attempts.",
+      "advice": "Find out which account is trying to elevate privileges. If it was not you, treat the account as possibly compromised."
+    },
+    {
+      "id": "user_created", "title": "New local user account created", "severity": "medium", "mitre": "T1136.001",
+      "kind": "line", "patterns": ["useradd(?:\\[\\d+\\])?: new user: name=", "adduser(?:\\[\\d+\\])?: new user"],
+      "description": "A new user account was added.",
+      "advice": "Confirm the account was meant to be created. If not, disable it, check how the attacker got in, and review other accounts and SSH keys."
+    },
+    {
+      "id": "privilege_group_change", "title": "Account added to an administrator group", "severity": "high", "mitre": "T1098",
+      "kind": "line", "patterns": ["usermod(?:\\[\\d+\\])?: add '[^']+' to group '(?:sudo|wheel|admin|root)'", "adduser: The user .* added to group .* (?:sudo|wheel|admin)", "gpasswd.*(?:sudo|wheel|admin)", "net localgroup administrators .* /add"],
+      "description": "A user was added to sudo/wheel/admin or the local Administrators group.",
+      "advice": "Verify the change. If it was not planned, remove the account from the admin group and investigate it as a possible compromise."
+    },
+    {
+      "id": "cron_persistence", "title": "Suspicious cron persistence", "severity": "high", "mitre": "T1053.003",
+      "kind": "line", "patterns": ["CRON\\[\\d+\\]: \\(.*\\) CMD=.*(?:curl|wget|base64|/tmp/|/dev/shm|python -c|bash -c|nc )", "crontab.*(?:REPLACE|BEGIN EDIT|INSTALL)", "(?:EDIT|REPLACE) \\(.*\\) by"],
+      "description": "A cron job ran a download or script from a temporary location, or a crontab was edited.",
+      "advice": "Inspect crontabs for every user (crontab -l, /etc/cron.*, /var/spool/cron). Remove entries that download or run scripts you do not recognise."
+    },
+    {
+      "id": "encoded_powershell", "title": "Encoded PowerShell command", "severity": "high", "mitre": "T1059.001",
+      "kind": "line", "patterns": ["(?i)powershell(?:\\.exe)?[^\\r\\n]{0,100}(?:-(?:enc|encodedcommand|e)\\s+[A-Za-z0-9+/=]{16,}|frombase64string)"],
+      "description": "PowerShell ran with an encoded or Base64-decoded command.",
+      "advice": "Decode the command on an isolated machine to see what it does. Check who ran it and what changed on the host."
+    },
+    {
+      "id": "download_and_execute", "title": "Download-and-execute command", "severity": "high", "mitre": "T1105",
+      "kind": "line", "patterns": ["(?i)(?:curl|wget)(?:\\.exe)?\\s+[^\\r\\n|]{0,120}\\|\\s*(?:ba|z)?sh\\b", "(?i)certutil(?:\\.exe)?[^\\r\\n]{0,60}-urlcache", "(?i)bitsadmin(?:\\.exe)?[^\\r\\n]{0,80}/transfer", "(?i)Invoke-WebRequest[^\\r\\n]{0,80}\\|\\s*iex", "(?i)mshta(?:\\.[a-z]+)?\\s+https?://", "(?i)regsvr32(?:\\.[a-z]+)?[^\\r\\n]{0,30}/i:https?://"],
+      "description": "A command downloaded content and executed it directly.",
+      "advice": "Find out what was downloaded and whether it ran. Isolate the host if you did not expect this, and block the download address at the firewall or proxy."
+    },
+    {
+      "id": "reverse_shell", "title": "Reverse shell indicators", "severity": "critical", "mitre": "T1059.004",
+      "kind": "line", "patterns": ["/dev/tcp/", "\\bnc(?:\\.exe)?\\s+[^\\r\\n]{0,60}-e\\s+", "\\bsocat[^\\r\\n]{0,60}exec:", "bash\\s+-i\\s+>&"],
+      "description": "A command tried to open an interactive shell to another host.",
+      "advice": "Disconnect the host from the network, preserve the logs, identify the parent process and the remote address, and rebuild if you cannot explain it."
+    },
+    {
+      "id": "windows_failed_logons", "title": "Repeated Windows failed logons", "severity": "medium", "mitre": "T1110.003",
+      "kind": "threshold", "pattern": "(?:Event ?ID[:= ]+4625|An account failed to log on)", "group": null, "threshold": 5,
+      "description": "Five or more failed Windows logon events.",
+      "advice": "Find the source address or workstation in the full 4625 event, then block it or lock the targeted account. Check for a successful logon (4624) from the same source afterwards."
+    },
+    {
+      "id": "windows_service_installed", "title": "New Windows service installed", "severity": "medium", "mitre": "T1543.003",
+      "kind": "line", "patterns": ["Event ?ID[:= ]+7045", "A service was installed in the system"],
+      "description": "Event 7045: a service was installed.",
+      "advice": "Check the service binary path and account. Services are a common way to keep malware running after reboot. Remove anything you did not install."
+    },
+    {
+      "id": "audit_log_cleared", "title": "Audit log cleared or logging stopped", "severity": "high", "mitre": "T1070.001",
+      "kind": "line", "patterns": ["The audit log was cleared", "Event ?ID[:= ]+1102", "wevtutil(?:\\.exe)?\\s+cl\\b", "auditd.*(?:stopped|shutting down)"],
+      "description": "Event 1102 or an equivalent command cleared the security log.",
+      "advice": "Cleared logs are a strong sign of an intruder covering their tracks. Check remote log copies, back up what remains, and investigate the host as compromised."
+    },
+    {
+      "id": "web_scanner_activity", "title": "Web scanner in access logs", "severity": "low", "mitre": "T1595.002",
+      "kind": "line", "patterns": ["(?i)(?:sqlmap|nikto|nmap|masscan|nuclei|wpscan|dirbuster|gobuster|acunetix|zgrab)/?[\\d.]*"],
+      "description": "Requests came from a known web scanner tool.",
+      "advice": "A scanner probed the site. Confirm the target is yours, check what else the same IP requested, and rate-limit or block it at the firewall or CDN."
+    },
+    {
+      "id": "web_sqli_attempt", "title": "SQL injection attempt", "severity": "medium", "mitre": "T1190",
+      "kind": "line", "patterns": ["(?i)(?:union(?:\\s|%20|\\+)+(?:all(?:\\s|%20|\\+)+)?select|information_schema|sleep\\(\\d+\\)|benchmark\\(|or(?:\\s|%20|\\+)+1=1|'(?:\\s|%20|\\+)+or(?:\\s|%20|\\+)+'1'='1)"],
+      "description": "A request contained SQL injection syntax.",
+      "advice": "Check whether the request succeeded (status code and response size). Fix the input handling with parameterised queries, and block the source IP."
+    },
+    {
+      "id": "web_path_traversal", "title": "Path traversal attempt", "severity": "medium", "mitre": "T1190",
+      "kind": "line", "patterns": ["(?:\\.\\./|%2e%2e%2f|\\.\\.%2f|%2e%2e/){2,}", "/etc/passwd", "win\\.ini"],
+      "description": "A request tried to read files outside the web root.",
+      "advice": "Check whether the server returned any file. Reject '..' sequences and serve files only from an allow-listed directory."
+    },
+    {
+      "id": "web_command_injection", "title": "Possible web shell or command injection probe", "severity": "medium", "mitre": "T1505.003",
+      "kind": "line", "patterns": ["(?i)(?:cmd|exec|shell|command)=(?:whoami|id|uname|dir|ipconfig|net(?:\\s|%20|\\+)+user|powershell|cat(?:\\s|%20|\\+)+/etc/passwd)", "(?i)/bin/(?:ba)?sh\\s+-c"],
+      "description": "A web request tried to run operating-system commands.",
+      "advice": "Check what the server returned and whether any unexpected process ran. Remove web shells, patch the vulnerable parameter and review file changes on the server."
+    }
+  ]
+}

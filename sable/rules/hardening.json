@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "windows", "title": "Windows PC", "items": [
+        {"id": "win-1", "title": "Turn on all firewall profiles", "why": "Blocks unsolicited incoming connections on public, private and domain networks.", "how": "Windows Security > Firewall & network protection: make sure Domain, Private and Public are all On. Or in an admin PowerShell: Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True"},
+        {"id": "win-2", "title": "Encrypt the disk", "why": "If the PC is lost or stolen, nobody can read your files without your sign-in.", "how": "Settings > Privacy & security > Device encryption (or BitLocker). Check with: manage-bde -status C: (admin). Save the recovery key somewhere safe."},
+        {"id": "win-3", "title": "Keep Windows and apps updated", "why": "Most real attacks use known bugs that updates already fix.", "how": "Settings > Windows Update: turn on automatic updates and restart when asked. Update browsers, Office, and drivers too."},
+        {"id": "win-4", "title": "Keep Microsoft Defender real-time protection on", "why": "It catches known malware when a file arrives or starts.", "how": "Windows Security > Virus & threat protection: real-time protection On, cloud-delivered protection On. Run a full scan monthly."},
+        {"id": "win-5", "title": "Use a standard account for daily work", "why": "Limits what malware can do if it runs as you. UAC prompts for admin changes.", "how": "Settings > Accounts > Other users: create an admin account, then change your daily account to Standard. Keep UAC at its default level or higher."},
+        {"id": "win-6", "title": "Turn off Remote Desktop if you do not use it", "why": "Exposed RDP is a top target for password guessing and ransomware.", "how": "Settings > System > Remote Desktop > Off. If you need it, enable Network Level Authentication, use a strong password and reach it only over a VPN or your LAN."},
+        {"id": "win-7", "title": "Remove SMBv1 and never expose file sharing to the internet", "why": "SMBv1 is old and unsafe (WannaCry used it). Open SMB on the internet invites ransomware.", "how": "Admin PowerShell: Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol. Do not forward port 445 or 139 on your router."},
+        {"id": "win-8", "title": "Review startup apps monthly", "why": "Malware and unwanted apps persist by auto-starting.", "how": "Task Manager > Startup apps: disable what you do not need. Sable's Endpoint check also lists startup items and flags suspicious ones."},
+        {"id": "win-9", "title": "Turn on PowerShell script block logging", "why": "Records what PowerShell runs, so encoded attacks become visible to Sable's log analyzer.", "how": "gpedit.msc > Administrative Templates > Windows PowerShell > Turn on PowerShell Script Block Logging > Enabled. (Windows Pro/Enterprise.)"},
+        {"id": "win-10", "title": "Lock the screen automatically", "why": "Stops someone walking up to your unlocked PC.", "how": "Settings > Accounts > Sign-in options > Require sign-in: When PC wakes from sleep. Press Win+L when you leave."},
+        {"id": "win-11", "title": "Use encrypted DNS", "why": "Stops your ISP or local network from seeing and changing your DNS lookups.", "how": "Settings > Network & internet > Wi-Fi/Ethernet > DNS server assignment > Edit > Manual > IPv4 on > e.g. 9.9.9.9 (Quad9) or 1.1.1.1 (Cloudflare) with DNS over HTTPS On."},
+        {"id": "win-12", "title": "Keep a tested backup", "why": "Ransomware and disk failures both need a copy you can restore.", "how": "Follow 3-2-1: three copies, two kinds of media, one off-site. Disconnect the backup drive after copying. Test a restore twice a year."}
+      ]
+    },
+    {
+      "id": "linux", "title": "Linux & Flux OS", "items": [
+        {"id": "lin-1", "title": "Enable a default-deny firewall", "why": "Only services you choose should be reachable from the network.", "how": "sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw enable  (or the nftables ruleset of your choice). Check: sudo ufw status verbose"},
+        {"id": "lin-2", "title": "Harden SSH", "why": "Password-based root SSH is the most attacked service on Linux hosts.", "how": "Create /etc/ssh/sshd_config.d/99-hardening.conf with: PermitRootLogin no / PasswordAuthentication no / KbdInteractiveAuthentication no / PubkeyAuthentication yes. Then: sudo sshd -t && sudo systemctl restart ssh"},
+        {"id": "lin-3", "title": "Expose SSH only where you need it", "why": "Every internet-facing port is scanned daily.", "how": "Bind SSH to your LAN (ListenAddress 192.168.x.x) and restrict with the firewall: sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp. Use a VPN for remote access."},
+        {"id": "lin-4", "title": "Turn on automatic security updates", "why": "Patches arrive while you sleep.", "how": "Debian/Ubuntu: sudo apt install unattended-upgrades && sudo dpkg-reconfigure -plow unattended-upgrades. Fedora: sudo dnf install dnf-automatic && sudo systemctl enable --now dnf-automatic.timer"},
+        {"id": "lin-5", "title": "Encrypt the disk", "why": "Laptop or drive theft should not mean data theft.", "how": "Use LUKS full-disk encryption at install. Check: lsblk -o NAME,TYPE,FSTYPE | grep crypt. Encrypt swap too."},
+        {"id": "lin-6", "title": "Keep sudo small", "why": "Every sudo user can become root and install anything.", "how": "Check with: getent group sudo (or wheel). Remove users who do not need it: sudo gpasswd -d USER sudo. Prefer sudo over a root login."},
+        {"id": "lin-7", "title": "Enable AppArmor or SELinux", "why": "Confines programs so a hacked app cannot freely read or change everything.", "how": "Check: sudo aa-status (AppArmor) or getenforce (SELinux). Enforce mode is the goal; do not disable it to make an app work."},
+        {"id": "lin-8", "title": "Review services, cron and autoruns", "why": "Persistence hides in startup items.", "how": "systemctl list-unit-files --state=enabled; crontab -l; ls /etc/cron.* ~/.config/autostart. Disable what you do not need: sudo systemctl disable --now NAME. Sable's Endpoint check lists these for you."},
+        {"id": "lin-9", "title": "Turn on persistent, tamper-evident logging", "why": "After a break-in you need logs that survive a reboot - and that the attacker did not quietly cut off.", "how": "sudo apt install auditd && sudo systemctl enable --now auditd. Set Storage=persistent in /etc/systemd/journald.conf and run sudo systemctl restart systemd-journald."},
+        {"id": "lin-10", "title": "Apply basic kernel hardening", "why": "Reduces common exploitation tricks like memory-layout leaking and redirects.", "how": "Create /etc/sysctl.d/99-hardening.conf with: kernel.randomize_va_space=2 / kernel.dmesg_restrict=1 / kernel.kptr_restrict=2 / net.ipv4.conf.all.rp_filter=1 / net.ipv4.conf.all.accept_redirects=0 / net.ipv6.conf.all.accept_redirects=0. Apply: sudo sysctl --system"},
+        {"id": "lin-11", "title": "Read before you run: no blind curl | sudo bash", "why": "Piping a web script straight into a root shell gives a stranger full control.", "how": "Download the script, read it, check the project's signature or checksum, then run it. Prefer your distro's package manager or a signed release."},
+        {"id": "lin-12", "title": "Plug Sable into Flux", "why": "Flux is AI-first: its AI features should screen prompts and replies, and its host should report on the same desk.", "how": "Send every prompt and model reply through POST http://127.0.0.1:8765/api/ai/guard (see AI Shield for the request example). Block when verdict=block. Run Sable on the Flux machine and review Alerts and Threat Map."}
+      ]
+    },
+    {
+      "id": "network", "title": "Home network & router", "items": [
+        {"id": "net-1", "title": "Change the router admin password and turn off remote admin", "why": "Default or internet-exposed router logins are a classic way in.", "how": "Router web UI > Administration/System: set a unique password, disable Remote Management / WAN administration."},
+        {"id": "net-2", "title": "Update router firmware", "why": "Routers ship with old, exploitable software.", "how": "Router UI > Firmware update: install the latest version and turn on auto-update if offered. Replace routers that no longer get updates."},
+        {"id": "net-3", "title": "Use WPA3 or WPA2-AES with a strong passphrase", "why": "Old WEP/WPS can be cracked in minutes.", "how": "Wireless settings: WPA3-Personal (or WPA2-AES if a device cannot do WPA3), a long random passphrase, WPS Off."},
+        {"id": "net-4", "title": "Put smart devices and visitors on a separate Wi-Fi", "why": "A hacked camera or guest phone should not reach your PC.", "how": "Enable the Guest network (with client isolation) for IoT and visitors; keep your PC and NAS on the main network."},
+        {"id": "net-5", "title": "Disable UPnP unless you need it, and audit port forwards", "why": "UPnP lets programs open holes in your firewall without asking; old forwards stay open forever.", "how": "Router UI > UPnP Off. Port Forwarding: remove rules you do not recognise or no longer use."},
+        {"id": "net-6", "title": "Do not expose RDP, SSH, SMB, cameras or your NAS to the internet", "why": "These are scanned and attacked constantly.", "how": "Remove forwards for ports 3389, 22, 445, 139, 23, 5900 and camera/NAS web ports. Use a VPN such as WireGuard or Tailscale instead."},
+        {"id": "net-7", "title": "Change default passwords on cameras, printers, NAS and smart devices", "why": "Default logins are public knowledge.", "how": "Set unique passwords in each device's app/web page, update their firmware, and disable cloud access you do not use."},
+        {"id": "net-8", "title": "Use encrypted DNS", "why": "Stops DNS snooping and hijacking on the network.", "how": "Set Quad9 (9.9.9.9) or Cloudflare (1.1.1.1) with DoH/DoT on the router if supported, or on each device."}
+      ]
+    },
+    {
+      "id": "ai", "title": "AI safety", "items": [
+        {"id": "ai-1", "title": "Keep secrets out of AI chats", "why": "Anything you paste into a cloud model may be stored, logged or used later.", "how": "Remove API keys, passwords, private data and personal details first. Sable's AI Guard redacts secrets and PII in its clean copy."},
+        {"id": "ai-2", "title": "Treat AI output as untrusted", "why": "Models make things up and can be tricked by hidden instructions in web pages or documents.", "how": "Check code, commands, links and facts before using them. Run AI-suggested commands only after you understand them."},
+        {"id": "ai-3", "title": "Put a guard in front of AI apps you build", "why": "Prompt injection is the number-one risk in the OWASP LLM Top 10 (LLM01:2026).", "how": "Send inputs (including retrieved pages and tool output) and replies through POST http://127.0.0.1:8765/api/ai/guard. Block on verdict=block, review on flag, and use clean_text."},
+        {"id": "ai-4", "title": "Give AI agents the least access they need", "why": "An agent that can read your files, email and bank is a high-value target for injection.", "how": "Use separate accounts and limited tools, require human approval for money, deletions and messages, and never store admin passwords in an agent."},
+        {"id": "ai-5", "title": "Review MCP servers and plugins before installing", "why": "Tools and MCP servers run with the AI's permissions and can be malicious or out of date.", "how": "Install only from trusted authors, read what tools they expose (for example with MCP Inspector), remove unused ones and keep them updated."},
+        {"id": "ai-6", "title": "Watch for deepfake voice and video scams", "why": "A few seconds of your voice or face is enough for a convincing fake.", "how": "Verify unexpected money, password or code requests through a second channel. Use Sable's deepfake checklist and image check."},
+        {"id": "ai-7", "title": "Do not expose local model servers to the internet", "why": "Ollama, LM Studio and similar tools have no login by default.", "how": "Keep them bound to 127.0.0.1. Sable's local AI helper only allows localhost or LAN addresses for this reason."},
+        {"id": "ai-8", "title": "Keep a human decision for destructive actions", "why": "An AI that can delete, pay or send on its own can be tricked into doing it.", "how": "Ask the local AI helper to explain alerts, but keep the final click with a person."}
+      ]
+    },
+    {
+      "id": "accounts", "title": "Accounts & browser", "items": [
+        {"id": "acc-1", "title": "Use a password manager and unique passwords", "why": "One leaked password should never unlock other accounts.", "how": "Use your browser's built-in manager, Bitwarden, KeePassXC or 1Password. Let it generate 16+ character passwords."},
+        {"id": "acc-2", "title": "Turn on passkeys or app-based two-factor authentication", "why": "Stops most account takeovers even when a password leaks. SMS codes are weaker.", "how": "Enable passkeys (or an authenticator app / security key) on email, banking, GitHub and social accounts. Save backup codes."},
+        {"id": "acc-3", "title": "Lock your phone and PC", "why": "Physical access is the simplest attack.", "how": "Use a strong PIN plus face/fingerprint. Enable Find My / Find My Device. Never share your one-time codes."},
+        {"id": "acc-4", "title": "Update your browser and remove unused extensions", "why": "The browser is where most attacks meet you; extensions can read every page.", "how": "Update Chrome/Edge/Firefox. Review extensions: remove what you do not use, check permissions."},
+        {"id": "acc-5", "title": "Use an ad and tracker blocker", "why": "Malvertising and fake search ads are common malware and scam delivery routes.", "how": "Install uBlock Origin (or your browser's equivalent) and type site addresses yourself for banking."},
+        {"id": "acc-6", "title": "Check for leaked passwords", "why": "Old breaches keep fuelling new attacks (credential stuffing).", "how": "Check haveibeenpwned.com for your email. Change any reused password and turn on 2FA."},
+        {"id": "acc-7", "title": "Sign out old sessions and devices", "why": "An old phone or a stolen session should not stay logged in.", "how": "In Google, Microsoft, Apple, GitHub and social accounts: Security > Your devices / Sessions > sign out anything you do not recognise."},
+        {"id": "acc-8", "title": "Back up important files", "why": "Ransomware, theft and drive failure all happen.", "how": "3-2-1 rule: three copies, two kinds of media, one off-site (encrypted). Test a restore twice a year."}
+      ]
+    }
+  ]
+}

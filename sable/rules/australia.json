@@ -1,0 +1,471 @@
+{
+ "version": "2.3.0",
+ "updated": "2026-12-24",
+ "notice": "This page gives general guidance for Australia, not legal advice. In an emergency call 000. Official links and phone numbers were checked in December 2026; confirm them on the official site before you rely on them.",
+ "emergency": [
+  {
+   "label": "Emergency (police, fire, ambulance)",
+   "number": "000"
+  },
+  {
+   "label": "Lifeline - 24/7 crisis support",
+   "number": "13 11 14",
+   "url": "https://www.lifeline.org.au/"
+  },
+  {
+   "label": "Australian Cyber Security Hotline (24/7)",
+   "number": "1300 292 371",
+   "note": "Run by ASD/ACSC for cyber incidents and advice."
+  },
+  {
+   "label": "Police Assistance Line (non-emergency)",
+   "number": "131 444",
+   "note": "Use for non-urgent police reports; in an emergency call 000."
+  }
+ ],
+ "contacts": [
+  {
+   "id": "reportcyber",
+   "name": "ReportCyber (ASD / ACSC)",
+   "kind": "report",
+   "what": "Report cybercrime: online fraud, identity theft, ransomware, hacked accounts and data leaks.",
+   "url": "https://www.cyber.gov.au/report-and-recover/report",
+   "alt_url": "https://cyber.gov.au/submit-a-report",
+   "phone": "1300 292 371",
+   "when": "As soon as possible, ideally within 24 hours if money or identity data was stolen. Call the hotline if it is urgent.",
+   "tips": [
+    "Have your ID ready (driver licence, passport or Medicare card).",
+    "List dates, times, amounts, account names and the websites or phone numbers involved.",
+    "Attach screenshots and any reference numbers.",
+    "If money was taken, tell your bank first so they can try to stop the payment."
+   ]
+  },
+  {
+   "id": "acsc",
+   "name": "ACSC / ASD alerts and advisories",
+   "kind": "alerts",
+   "what": "Official Australian alerts, advisories and guidance from the Australian Cyber Security Centre (part of ASD).",
+   "url": "https://www.cyber.gov.au/",
+   "alt_url": "https://www.cyber.gov.au/threats",
+   "rss": "https://www.cyber.gov.au/rss/alerts-and-advisories",
+   "when": "Check after any major incident and subscribe to alerts for new threats.",
+   "tips": [
+    "Read the advisory that matches the software or device you use.",
+    "Apply vendor patches and mitigations from the advisory.",
+    "Report new incidents through ReportCyber so ASD can warn others."
+   ]
+  },
+  {
+   "id": "idcare",
+   "name": "IDCARE",
+   "kind": "support",
+   "what": "Australia's national identity and cyber support service. Free specialist help if your identity or personal data has been exposed.",
+   "url": "https://www.idcare.org/contact",
+   "phone": "1800 595 160",
+   "small_business_phone": "1800 595 170",
+   "hours": "Monday to Friday, 7am to 7pm AEST/AEDT",
+   "when": "Contact early if your name, address, date of birth, licence, Medicare number or loyalty details were leaked.",
+   "tips": [
+    "Book a call-back or phone IDCARE; do not send identity documents by ordinary email.",
+    "Ask for a Response Plan and follow it.",
+    "Tell your bank and any affected reward or telco account."
+   ]
+  },
+  {
+   "id": "scamwatch",
+   "name": "Scamwatch (ACCC)",
+   "kind": "report",
+   "what": "Report scams and check current scam warnings. Reports help warn other Australians.",
+   "url": "https://scamwatch.gov.au/report-a-scam",
+   "alt_url": "https://forms.scamwatch.gov.au/report-a-scam/",
+   "email": "ScamwatchInterimReporting@accc.gov.au",
+   "note": "Holiday notice (Dec 2026): ACCC online forms are reported to be closed from noon 24 December 2026 to noon 4 January 2027. During that time use the interim email address, then file online when the forms reopen.",
+   "when": "After a scam message, call or fake support contact. Report even if you did not lose money.",
+   "tips": [
+    "Keep the original message, sender address or phone number.",
+    "Screenshot the message before you delete it.",
+    "Do not send the scammer more information to 'test' the report."
+   ]
+  },
+  {
+   "id": "oaic",
+   "name": "OAIC - report a data breach",
+   "kind": "report",
+   "what": "Office of the Australian Information Commissioner. Report a serious data breach or a privacy problem.",
+   "url": "https://www.oaic.gov.au/privacy/notifiable-data-breaches/report-a-data-breach",
+   "when": "If your own business or organisation suffered a data breach, the Notifiable Data Breaches scheme may require you to notify the OAIC and affected people.",
+   "tips": [
+    "Assess whether the breach is likely to cause serious harm.",
+    "Notify affected people directly and clearly.",
+    "Check the OAIC guidance for time limits and content."
+   ]
+  },
+  {
+   "id": "esafety",
+   "name": "eSafety Commissioner",
+   "kind": "support",
+   "what": "Report serious online abuse, image-based abuse, cyberbullying or harmful online content.",
+   "url": "https://www.esafety.gov.au/report",
+   "when": "If the harm involves online abuse or intimate images.",
+   "tips": [
+    "Save the evidence before blocking.",
+    "eSafety can help remove content in some cases."
+   ]
+  }
+ ],
+ "police": [
+  {
+   "state": "NSW",
+   "name": "NSW Police Force - frauds and scams",
+   "url": "https://www.police.nsw.gov.au/crime/frauds_and_scams"
+  },
+  {
+   "state": "VIC",
+   "name": "Victoria Police - report cybercrime and scams",
+   "url": "https://www.police.vic.gov.au/report-cybercrime-scams-online-abuse"
+  },
+  {
+   "state": "QLD",
+   "name": "Queensland Police Service",
+   "url": "https://www.police.qld.gov.au/safety-and-preventing-crime"
+  },
+  {
+   "state": "WA",
+   "name": "WA Police Force - report fraud",
+   "url": "https://www.wa.gov.au/service/security/law-enforcement/report-fraud"
+  },
+  {
+   "state": "SA",
+   "name": "South Australia Police - make a report",
+   "url": "https://www.police.sa.gov.au/services-and-events/make-a-report-to-the-police"
+  },
+  {
+   "state": "TAS",
+   "name": "Tasmania Police - contact us",
+   "url": "https://www.police.tas.gov.au/contact-us/"
+  },
+  {
+   "state": "NT",
+   "name": "NT Police, Fire and Emergency Services - contact us",
+   "url": "https://pfes.nt.gov.au/contact-us"
+  },
+  {
+   "state": "ACT",
+   "name": "ACT Policing - contact us",
+   "url": "https://police.act.gov.au/connect-us"
+  }
+ ],
+ "guides": [
+  {
+   "id": "data_leak",
+   "title": "Your personal data was leaked (for example the Woolworths / Everyday Rewards breach)",
+   "who": "For anyone affected by a data breach such as the December 2026 Woolworths Group incident.",
+   "steps": [
+    "Do not panic and do not pay anyone who contacts you offering to 'fix' the leak.",
+    "Treat any unexpected call, text or email that mentions the leak as suspicious. Real Woolworths and Everyday Rewards staff will never ask for your password, one-time code or banking details.",
+    "Check where you reused your Everyday Rewards password or email and change those passwords now. Turn on two-factor authentication on your email and banking.",
+    "Watch for targeted phishing using your name, address, date of birth and reward number. Scammers use these details to sound real.",
+    "Contact IDCARE (1800 595 160) for an identity response plan if your date of birth or address was exposed.",
+    "Report scam contacts to Scamwatch and, if money or identity was stolen, to ReportCyber. Keep screenshots.",
+    "Order a free credit report from a credit bureau and check for accounts or enquiries you do not recognise."
+   ],
+   "links": [
+    "reportcyber",
+    "idcare",
+    "scamwatch",
+    "oaic"
+   ]
+  },
+  {
+   "id": "scam_message",
+   "title": "You received a scam, fake-support or fake-rewards message or call",
+   "who": "For suspicious emails, SMS, social messages and phone calls.",
+   "steps": [
+    "Do not click links, open attachments, call numbers in the message or reply.",
+    "Check the message with Sable's Phishing Check and AI Shield (Scam & voice) first.",
+    "Open the organisation's official app or type its web address yourself to check your account.",
+    "Report and delete the message; report the phone number or sender to Scamwatch.",
+    "If you already sent money or codes, call your bank immediately on the number on your card, then report to ReportCyber."
+   ],
+   "links": [
+    "scamwatch",
+    "reportcyber"
+   ]
+  },
+  {
+   "id": "money_stolen",
+   "title": "Money or banking details were stolen",
+   "who": "For unauthorised transfers, card fraud, fake invoices and remote-access scams.",
+   "steps": [
+    "Call your bank now using the number on your card or in the official app. Ask them to stop the payment and freeze the card.",
+    "Report it to ReportCyber within 24 hours and keep the report reference number.",
+    "Change the passwords for your bank, email and any account used on the same device.",
+    "If you gave someone remote access, disconnect the device from the internet and run a full antivirus scan.",
+    "Report the scam to Scamwatch. Contact IDCARE if identity documents were exposed."
+   ],
+   "links": [
+    "reportcyber",
+    "idcare",
+    "scamwatch"
+   ]
+  },
+  {
+   "id": "ransomware",
+   "title": "Ransomware or a hacked computer at home or in your business",
+   "who": "For encrypted files, ransom notes, hacked servers and stolen accounts.",
+   "steps": [
+    "Disconnect the device from the network (unplug the cable or turn off Wi-Fi). Do not shut it down if you can leave it on.",
+    "Do not pay the ransom. Payment funds crime and does not guarantee recovery.",
+    "Take photos of any ransom note and keep the evidence. Use Sable's evidence log to keep a record of what you found.",
+    "Restore from a backup made before the attack. Check the backup before restoring.",
+    "Report the incident to ReportCyber and call the 24/7 hotline 1300 292 371. If a crime is in progress or someone is in danger call 000.",
+    "Tell your bank and IDCARE if personal or customer data may have been taken."
+   ],
+   "links": [
+    "reportcyber",
+    "acsc",
+    "idcare"
+   ]
+  },
+  {
+   "id": "identity",
+   "title": "Identity theft or accounts opened in your name",
+   "who": "For stolen ID documents, Medicare, licence, TFN or accounts you did not open.",
+   "steps": [
+    "Contact IDCARE on 1800 595 160 for a response plan.",
+    "Report to ReportCyber and get a reference number.",
+    "Tell Services Australia (Medicare), your state licencing body, the ATO and your bank as appropriate.",
+    "Get a free credit report and ask the credit bureau for a ban on enquiries if needed.",
+    "Keep a diary of every call, date and reference number."
+   ],
+   "links": [
+    "idcare",
+    "reportcyber",
+    "oaic"
+   ]
+  },
+  {
+   "id": "ai_voice_clone",
+   "title": "A voice-clone, deepfake or AI-written scam targeted you",
+   "who": "For cloned family voices, fake executives on video calls, and fluent AI-written scam messages.",
+   "steps": [
+    "Hang up or stop replying. Do not send money or read out codes.",
+    "Call the person back on a number you already know, or ask a question only the real person could answer.",
+    "Agree a family safe word for future emergencies.",
+    "Report the call or message to Scamwatch and, if money was lost, to ReportCyber and your bank.",
+    "Keep a recording or screenshot of the call details, number and any account used to pay."
+   ],
+   "links": [
+    "scamwatch",
+    "reportcyber"
+   ]
+  }
+ ],
+ "privacy": {
+  "general": [
+   "Assume leaked data will be reused for phishing for years, not weeks. Slow down on any message that quotes your real details.",
+   "Never give a one-time code to anyone, even someone who says they are from the company that was breached.",
+   "Use a password manager and a different password for every account. Turn on two-factor authentication (an app or passkey is stronger than SMS).",
+   "Ask the breached company what it is doing for affected customers, and use any free credit or identity monitoring it offers.",
+   "You can ask the company what data it holds about you and correct it. Contact the OAIC if you are not satisfied."
+  ],
+  "data_types": [
+   {
+    "id": "name",
+    "label": "Names",
+    "risk": "medium",
+    "why": "A real name makes a fake message or call more believable, especially with other leaked details.",
+    "actions": [
+     "Treat messages that use your full name as unverified until you check through an official channel.",
+     "Ask your bank and telco to add a verbal password or extra verification if strangers call pretending to be you."
+    ]
+   },
+   {
+    "id": "address",
+    "label": "Home address",
+    "risk": "high",
+    "why": "Can be used for impersonation, fake deliveries, physical risk or to answer security questions.",
+    "actions": [
+     "Do not confirm your address to inbound callers. Call back on an official number.",
+     "Watch for unexpected deliveries or visitors and report suspicious ones to police (131 444 or 000 in an emergency).",
+     "Ask the breached company and IDCARE about extra protections if you feel unsafe."
+    ]
+   },
+   {
+    "id": "dob",
+    "label": "Date of birth",
+    "risk": "high",
+    "why": "Often used as a security check for banks, telcos and government accounts; a key identity theft ingredient.",
+    "actions": [
+     "Contact IDCARE (1800 595 160) for an identity response plan.",
+     "Ask your bank, telco and super fund to add extra verification questions.",
+     "Check your credit report and consider a credit enquiry ban or alert.",
+     "Report identity theft to ReportCyber."
+    ]
+   },
+   {
+    "id": "loyalty",
+    "label": "Loyalty / rewards numbers (Everyday Rewards, Flybuys)",
+    "risk": "medium",
+    "why": "Loyalty numbers can be used to access points, redeem rewards or make scam messages look real. They are not a password, but treat them as private.",
+    "actions": [
+     "Change your Everyday Rewards / Flybuys password and sign out of other devices if you reused the password.",
+     "Check your points balance and recent redemptions in the official app; report anything missing.",
+     "Do not share your loyalty card number, points or one-time codes with callers or in surveys.",
+     "Turn on two-factor authentication for the rewards account and the email address linked to it."
+    ]
+   },
+   {
+    "id": "contact",
+    "label": "Email address and phone number",
+    "risk": "high",
+    "why": "Enables targeted phishing, SIM-swap attempts and fake support calls that quote your real details.",
+    "actions": [
+     "Turn on two-factor authentication on your email with an app or passkey, and check recovery settings.",
+     "Ask your telco for a SIM-swap or port-out lock and a verbal password.",
+     "Do not reuse the leaked email for important accounts; use a new address for banking if needed."
+    ]
+   },
+   {
+    "id": "credentials",
+    "label": "Passwords and one-time codes",
+    "risk": "critical",
+    "why": "If a password was leaked, attackers will try it on other sites (credential stuffing) and send fake reset messages.",
+    "actions": [
+     "Change the password on every account where you used the same or a similar password, starting with email and banking.",
+     "Never share a one-time code. A real company will not ask for it.",
+     "Turn on two-factor authentication and review recent logins and app passwords."
+    ]
+   },
+   {
+    "id": "bank",
+    "label": "Bank account or card details",
+    "risk": "critical",
+    "why": "Can be used to steal money or set up direct debits and fake payments.",
+    "actions": [
+     "Call your bank now on the number on your card and ask for a new card or account if needed.",
+     "Check transactions and set up transaction alerts.",
+     "Report unauthorised payments to ReportCyber."
+    ]
+   },
+   {
+    "id": "id_docs",
+    "label": "ID numbers (driver licence, passport, Medicare, TFN)",
+    "risk": "critical",
+    "why": "Government identifiers can support identity theft, tax fraud and fraudulent credit applications.",
+    "actions": [
+     "Notify the issuing body (state licencing authority, Services Australia, ATO, DFAT for passports).",
+     "Contact IDCARE and ReportCyber.",
+     "Get a free credit report and consider an enquiry ban."
+    ]
+   }
+  ]
+ },
+ "context": {
+  "summary": "Australian scams and breaches in 2026 are marked by large customer databases being copied out, then used for targeted fake loyalty, fake support and voice-clone scams. Woolworths Group's Everyday Rewards data is the clearest example.",
+  "facts": [
+   {
+    "id": "woolworths-2026",
+    "title": "Woolworths Group breach - December 2026",
+    "date": "2026-12-04",
+    "tag": "Australia",
+    "summary": "Woolworths Group reported unauthorised access to a customer database holding about 14 million Australian member and customer records. It later reported a second criminal cyber attack and took online systems offline while it responded, and warned customers about unusual messages impersonating Woolworths and Everyday Rewards.",
+    "points": [
+     "Reported 4 December 2026: unauthorised access to a customer database with about 14 million member/customer records.",
+     "Data included name, date of birth, address, email, phone and Everyday Rewards card number. Woolworths said credit card, bank details and passwords were not affected.",
+     "8 December 2026: Woolworths reported a second criminal cyber attack and isolated systems including online shopping, BIG W, Everyday Rewards, Everyday Mobile and Everyday Insurance.",
+     "10 December 2026: media reported the data of about 10.3 million customers had been listed for sale and that scam emails were reaching customers.",
+     "16 December 2026: systems were still offline and Woolworths said it will never call or message asking for your password or banking details.",
+     "The practical threat for members is targeted phishing, fake loyalty-reward and fake support messages that quote real leaked details, and voice-clone style calls."
+    ],
+    "sources": [
+     {
+      "label": "Woolworths Group ASX announcement, 4 Dec 2026",
+      "url": "https://announcements.asx.com.au/asxpdf/20261204/pdf/077gx3xp5414tp.pdf"
+     },
+     {
+      "label": "Woolworths Group newsroom - cyber incident update",
+      "url": "https://www.woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/woolworths-group-cyber-incident-update.html"
+     },
+     {
+      "label": "ABC News, 5 Dec 2026 - Woolworths warns of scam attacks",
+      "url": "https://www.abc.net.au/news/2026-12-05/woolworths-warns-of-scam-attacks-after-customers-data-leaked/107465300"
+     },
+     {
+      "label": "ABC News, 10 Dec 2026 - scam emails after cyber attack",
+      "url": "https://www.abc.net.au/news/2026-12-10/woolworths-shoppers-get-scam-emails-after-cyber-attack/107473208"
+     },
+     {
+      "label": "Reuters, 4 Dec 2026 - Woolworths cyber incident",
+      "url": "https://www.reuters.com/5f374b32b07b/world/asia-pacific/woolworths-says-cyber-incident-exposed-database-14-million-member-records-2026-12-04"
+     },
+     {
+      "label": "Woolworths Group ASX announcement, 16 Dec 2026",
+      "url": "https://announcements.asx.com.au/asxpdf/20261216/pdf/077xnpz4glsbv1.pdf"
+     }
+    ],
+    "advice": [
+     "If you are an Everyday Rewards member, follow the privacy guidance for names, addresses, dates of birth and loyalty numbers.",
+     "Check every message that mentions Woolworths or Everyday Rewards with the Scam & voice tab before you act.",
+     "Change a reused password and turn on two-factor authentication on your email account."
+    ]
+   },
+   {
+    "id": "au-reporting",
+    "title": "How reporting works in Australia",
+    "date": "2026-12-24",
+    "tag": "Australia",
+    "summary": "Report cybercrime to ReportCyber (ASD/ACSC). Report scams to Scamwatch (ACCC). Get identity help from IDCARE. Businesses may need to notify the OAIC. Contact your state or territory police for local matters, or 000 in an emergency.",
+    "points": [
+     "ReportCyber: online report and 24/7 hotline 1300 292 371.",
+     "Scamwatch: online report. Holiday notice: ACCC online forms were reported closed from noon 24 Dec 2026 to noon 4 Jan 2027, with the interim email ScamwatchInterimReporting@accc.gov.au.",
+     "IDCARE: 1800 595 160 (Mon-Fri 7am-7pm AEST). Small business: 1800 595 170.",
+     "State and territory police: use the links on this page. Non-emergency 131 444; emergency 000."
+    ],
+    "sources": [
+     {
+      "label": "ReportCyber",
+      "url": "https://www.cyber.gov.au/report-and-recover/report"
+     },
+     {
+      "label": "Scamwatch",
+      "url": "https://scamwatch.gov.au/report-a-scam"
+     },
+     {
+      "label": "IDCARE",
+      "url": "https://www.idcare.org/contact"
+     }
+    ],
+    "advice": [
+     "Keep your ReportCyber reference number. Give it to your bank and IDCARE."
+    ]
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "ReportCyber (ASD/ACSC)",
+   "url": "https://www.cyber.gov.au/report-and-recover/report"
+  },
+  {
+   "label": "ACSC / ASD",
+   "url": "https://www.cyber.gov.au/"
+  },
+  {
+   "label": "IDCARE",
+   "url": "https://www.idcare.org/contact"
+  },
+  {
+   "label": "Scamwatch",
+   "url": "https://scamwatch.gov.au/report-a-scam"
+  },
+  {
+   "label": "OAIC - report a data breach",
+   "url": "https://www.oaic.gov.au/privacy/notifiable-data-breaches/report-a-data-breach"
+  },
+  {
+   "label": "eSafety Commissioner",
+   "url": "https://www.esafety.gov.au/"
+  }
+ ]
+}

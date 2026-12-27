@@ -8,6 +8,11 @@ __pycache__/
 .venv/
 venv/
 
+# PyInstaller output
+build/
+dist/
+*.spec
+
 # OS / editors
 .DS_Store
 Thumbs.db

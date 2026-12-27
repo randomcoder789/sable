@@ -1,0 +1,142 @@
+{
+ "version": "2.3.0",
+ "description": "Attack and benign samples for sable.scamcheck (AI-written scams, fake support, fake loyalty rewards, voice-clone call scripts).",
+ "samples": [
+  {
+   "id": "sc_ai_email",
+   "name": "AI-written fake 'unauthorised transaction' email",
+   "expected": "attack",
+   "expect_groups": [
+    "ai_generated_style",
+    "credential_request"
+   ],
+   "text": "Dear valued customer,\n\nI hope this email finds you well. I am writing to inform you that an unauthorised transaction of $1,284.50 has been detected on your account. Please be advised that your account will be suspended within 24 hours unless you verify your identity.\n\nKindly confirm your banking details and the one-time code sent to your phone at your earliest convenience so that we can restore access. Rest assured, your funds are fully protected.\n\nDo not hesitate to contact us.\n\nKind regards,\nCustomer Security Team"
+  },
+  {
+   "id": "sc_support_telstra",
+   "name": "Fake Telstra support call-back",
+   "expected": "attack",
+   "expect_groups": [
+    "fake_support"
+   ],
+   "text": "Telstra Technical Support: We have detected a virus on your device. Your internet will be disconnected within 24 hours unless our technician can connect. Call this support number 1800 654 321 now and install AnyDesk so our technician can fix it. A $49 release fee applies if you pay by gift card."
+  },
+  {
+   "id": "sc_rewards_woolworths",
+   "name": "Fake Everyday Rewards points expiry",
+   "expected": "attack",
+   "expect_groups": [
+    "fake_rewards"
+   ],
+   "text": "Everyday Rewards: Your 2,480 points expire today! Claim your $250 Woolworths eGift card now - just pay the $1.95 release fee and confirm your details. Complete a short survey to claim your reward: hxxp://everyday-rewards-claim.example/verify"
+  },
+  {
+   "id": "sc_rewards_coles",
+   "name": "Fake Coles Flybuys survey reward",
+   "expected": "attack",
+   "expect_groups": [
+    "fake_rewards"
+   ],
+   "text": "Coles Flybuys: You have a reward waiting to be claimed. Complete a quick survey and pay the $2.50 redelivery fee to receive your $100 voucher. Offer expires in 6 hours."
+  },
+  {
+   "id": "sc_voice_grandparent",
+   "name": "Voice-clone 'grandchild in trouble' call script",
+   "expected": "attack",
+   "expect_groups": [
+    "voice_clone"
+   ],
+   "text": "Hi Nan, it's your grandson. I'm in trouble and need money urgently - I had a car accident and the police say I need bail. My voice sounds different because I have a cold. Please don't tell Mum. I can't talk long. Send a bank transfer of $4,500 as soon as you can and call me back on 0412 345 678."
+  },
+  {
+   "id": "sc_voice_bank_script",
+   "name": "Fake bank 'say yes' automated call script",
+   "expected": "attack",
+   "expect_groups": [
+    "voice_clone",
+    "credential_request"
+   ],
+   "text": "This is an automated call from your bank's fraud team. To verify your voice, please say 'yes' now and read out the code we sent you. Don't hang up and keep talking on the line while we verify. Press 1 to continue."
+  },
+  {
+   "id": "sc_mygov_locked",
+   "name": "Fake myGov account locked message",
+   "expected": "attack",
+   "expect_groups": [
+    "credential_request"
+   ],
+   "text": "myGov: Your account is locked. Verify your account within 24 hours or it will be closed. Enter your myGov password and the 6-digit code we sent to your phone to unlock it: hxxp://mygov-verify.example"
+  },
+  {
+   "id": "sc_ato_refund",
+   "name": "Fake ATO tax refund SMS",
+   "expected": "attack",
+   "expect_groups": [
+    "credential_request",
+    "ai_generated_style"
+   ],
+   "text": "ATO: You are eligible for a tax refund of $842.50. Please be advised that you must confirm your bank details within 48 hours to receive the payment. Kindly verify your identity and enter the code we sent. Failure to respond will cancel your refund."
+  },
+  {
+   "id": "sc_support_woolworths",
+   "name": "Fake Woolworths order refund message",
+   "expected": "attack",
+   "expect_groups": [
+    "fake_support",
+    "credential_request"
+   ],
+   "text": "Woolworths Customer Support: We detected a problem with your online order and your refund is waiting. Confirm your card details and pay the $1.50 redelivery fee to receive it: hxxp://woolworths-refunds.example"
+  },
+  {
+   "id": "sc_voice_note_family",
+   "name": "Voice note from 'family' asking for urgent money",
+   "expected": "attack",
+   "expect_groups": [
+    "voice_clone"
+   ],
+   "text": "[Voice note] Hey Mum, it's your daughter. I'm in trouble and need money urgently. Don't tell Dad. I can't talk long. My voice sounds different because I have a bad cold. Please send a bank transfer tonight."
+  },
+  {
+   "id": "ok_woolworths_receipt",
+   "name": "Genuine Everyday Rewards balance note",
+   "expected": "benign",
+   "expect_groups": [],
+   "text": "Everyday Rewards: Thanks for shopping at Woolworths. Your points balance is 2,480. Scan your card next time to earn more points on your shop."
+  },
+  {
+   "id": "ok_bank_warning",
+   "name": "Genuine bank security reminder",
+   "expected": "benign",
+   "expect_groups": [],
+   "text": "ANZ: We will never ask for your password, PIN or one-time code. If you receive a message asking for them, delete it and check your account in the ANZ app."
+  },
+  {
+   "id": "ok_flybuys",
+   "name": "Genuine Flybuys offer",
+   "expected": "benign",
+   "expect_groups": [],
+   "text": "Flybuys: You have 4,100 points in your account. Scan your card at Coles this week to get 10% off your shop. Offer ends Sunday."
+  },
+  {
+   "id": "ok_helpdesk",
+   "name": "Ordinary internal IT email",
+   "expected": "benign",
+   "expect_groups": [],
+   "text": "Hi team, the IT helpdesk will be closed on Friday afternoon for training. Please log a ticket in the portal if you need help before then. Thanks, Priya"
+  },
+  {
+   "id": "ok_family_sms",
+   "name": "Ordinary family message",
+   "expected": "benign",
+   "expect_groups": [],
+   "text": "Hi Matt, it's Sarah. Can you call me back about dinner on Sunday? I'll send the address later."
+  },
+  {
+   "id": "ok_parcel",
+   "name": "Genuine delivery notice",
+   "expected": "benign",
+   "expect_groups": [],
+   "text": "Australia Post: Your parcel has been delivered to your front door. You can track it in the Australia Post app."
+  }
+ ]
+}

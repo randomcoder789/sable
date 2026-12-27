@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="midnight-blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101624">
+<meta name="description" content="Sable - a local-first security desk.">
+<title>Sable</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/a6/styles.css">
+<link rel="stylesheet" href="/a6/v2.css">
+</head>
+<body>
+<a class="skip-link" href="#view">Skip to content</a>
+<div class="app-shell" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="M16 3l10 4v8c0 6.4-4.2 11.3-10 14C10.2 26.3 6 21.4 6 15V7l10-4z" fill="url(#g1)"/><path d="M11.5 16.2l3.1 3.1 6-6.3" stroke="#0c1220" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="g1" x1="6" y1="3" x2="26" y2="29" gradientUnits="userSpaceOnUse"><stop stop-color="#6ea8ff"/><stop offset="1" stop-color="#8b7cf6"/></linearGradient></defs></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Sable</div>
+        <div class="brand-sub">Local security desk</div>
+      </div>
+      <button class="icon-btn sidebar-close" id="sidebar-close" aria-label="Close menu"></button>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-group">
+        <div class="nav-label">Overview</div>
+        <a class="nav-item" href="#/dashboard" data-page="dashboard" title="Dashboard"><span class="nav-ic" data-ic="dashboard"></span><span class="nav-text">Dashboard</span></a>
+        <a class="nav-item" href="#/map" data-page="map" title="Threat Map"><span class="nav-ic" data-ic="globe"></span><span class="nav-text">Threat Map</span></a>
+        <a class="nav-item" href="#/alerts" data-page="alerts" title="Alerts"><span class="nav-ic" data-ic="bell"></span><span class="nav-text">Alerts</span><span class="nav-badge" id="nav-alert-badge" hidden>0</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">AI defense</div>
+        <a class="nav-item" href="#/ai" data-page="ai" title="AI Shield"><span class="nav-ic" data-ic="sparkles"></span><span class="nav-text">AI Shield</span></a>
+        <a class="nav-item" href="#/agent" data-page="agent" title="AI Agent"><span class="nav-ic" data-ic="bot"></span><span class="nav-text">AI Agent</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Defend</div>
+        <a class="nav-item" href="#/detect" data-page="detect" title="Advanced Detection"><span class="nav-ic" data-ic="radar"></span><span class="nav-text">Advanced Detection</span></a>
+        <a class="nav-item" href="#/software" data-page="software" title="Installed Software"><span class="nav-ic" data-ic="box"></span><span class="nav-text">Installed Software</span></a>
+        <a class="nav-item" href="#/australia" data-page="australia" title="Australia"><span class="nav-ic" data-ic="pin"></span><span class="nav-text">Australia</span></a>
+        <a class="nav-item" href="#/bounty" data-page="bounty" title="Bug Bounty"><span class="nav-ic" data-ic="target"></span><span class="nav-text">Bug Bounty</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Device &amp; code</div>
+        <a class="nav-item" href="#/endpoint" data-page="endpoint" title="Endpoint"><span class="nav-ic" data-ic="cpu"></span><span class="nav-text">Endpoint</span></a>
+        <a class="nav-item" href="#/code" data-page="code" title="Code Scan"><span class="nav-ic" data-ic="code"></span><span class="nav-text">Code Scan</span></a>
+        <a class="nav-item" href="#/network" data-page="network" title="Network"><span class="nav-ic" data-ic="network"></span><span class="nav-text">Network</span></a>
+        <a class="nav-item" href="#/files" data-page="files" title="File Triage"><span class="nav-ic" data-ic="file"></span><span class="nav-text">File Triage</span></a>
+        <a class="nav-item" href="#/hardening" data-page="hardening" title="Hardening"><span class="nav-ic" data-ic="lock"></span><span class="nav-text">Hardening</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Output</div>
+        <a class="nav-item" href="#/reports" data-page="reports" title="Reports"><span class="nav-ic" data-ic="report"></span><span class="nav-text">Reports</span></a>
+        <a class="nav-item" href="#/research" data-page="research" title="Research"><span class="nav-ic" data-ic="book"></span><span class="nav-text">Research</span></a>
+        <a class="nav-item" href="#/settings" data-page="settings" title="Settings"><span class="nav-ic" data-ic="gear"></span><span class="nav-text">Settings</span></a>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="ver" id="sidebar-version">Sable</div>
+    </div>
+  </aside>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+  <div class="main-col">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu"></button>
+      <div class="topbar-title">
+        <h1 id="page-title">Dashboard</h1>
+        <p id="page-subtitle">Security overview</p>
+      </div>
+      <div class="topbar-right">
+        <select class="theme-pick" id="theme-pick" aria-label="Theme" title="Theme">
+          <option value="midnight-blue">Midnight blue</option>
+          <option value="forest-night">Forest night</option>
+          <option value="ocean-deep">Ocean deep</option>
+          <option value="monochrome">Monochrome</option>
+          <option value="nord-frost">Nord frost</option>
+          <option value="terminal-green">Terminal green</option>
+        </select>
+        <button class="chip-btn" id="ai-chip" title="Local AI helper status"><span class="dot"></span><span id="ai-chip-text">Local AI</span></button>
+        <span class="pill" id="bind-pill">Local only</span>
+      </div>
+    </header>
+    <main id="view" class="view" tabindex="-1">
+      <div class="loading"><span class="spinner"></span> Loading...</div>
+    </main>
+  </div>
+</div>
+<div id="modal-root"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<noscript><div class="noscript">Sable needs JavaScript. Enable JavaScript and reload.</div></noscript>
+<script src="/a6/core.js"></script>
+<script src="/a6/dash.js"></script>
+<script src="/a6/ai.js"></script>
+<script src="/a6/map.js"></script>
+<script src="/a6/tools.js"></script>
+<script src="/a6/more.js"></script>
+<script src="/a6/defend.js"></script>
+<script src="/a6/au.js"></script>
+<script src="/a6/bounty.js"></script>
+<script src="/a6/swarm.js"></script>
+</body>
+</html>

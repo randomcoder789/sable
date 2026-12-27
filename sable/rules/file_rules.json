@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "description": "YARA-style defensive indicator rules used by sable.filecheck. Rules only match known-bad patterns or suspicious indicators; a match is not proof of malware.",
+  "rules": [
+    {
+      "id": "eicar_test_file",
+      "name": "EICAR antivirus test string",
+      "severity": "high",
+      "description": "The EICAR test string was found. It is a harmless, standard string used to test antivirus and scanning tools, not real malware.",
+      "advice": "If you did not create this on purpose as a test, remove the file. It is safe to delete.",
+      "mitre": null,
+      "condition": "any",
+      "strings": [
+        {"type": "text", "parts": ["X5O!P%@AP[4\\PZX54(P^)7CC)7}$", "EICAR-STANDARD-", "ANTIVIRUS-TEST-FILE!$H+H*"], "nocase": false}
+      ]
+    },
+    {
+      "id": "webshell_php",
+      "name": "PHP web shell pattern",
+      "severity": "high",
+      "description": "The file contains code that runs commands or decodes hidden code from web requests. Web shells let an attacker run commands on a web server.",
+      "advice": "If this is not a known, deliberate test file, treat the web server as compromised. Remove the file, review web access logs, and rotate any credentials stored on the server.",
+      "mitre": "T1505.003",
+      "condition": "any",
+      "strings": [
+        {"type": "regex", "value": "eval\\s*\\(\\s*(?:base64_decode|gzinflate|str_rot13|stripslashes|\\$_(?:POST|GET|REQUEST|COOKIE))"},
+        {"type": "text", "value": "eval($_"},
+        {"type": "text", "value": "shell_exec($_"},
+        {"type": "text", "value": "system($_GET"},
+        {"type": "text", "value": "system($_POST"},
+        {"type": "text", "value": "passthru($_"}
+      ]
+    },
+    {
+      "id": "crypto_miner_indicators",
+      "name": "Crypto-mining indicators",
+      "severity": "high",
+      "description": "The file contains strings linked to cryptocurrency mining (mining pool protocol, miner names or miner options).",
+      "advice": "If this is not a miner you installed on purpose, do not run it. Find how it arrived, remove it, and check what started it (startup items, scheduled tasks or cron).",
+      "mitre": "T1496",
+      "condition": "any",
+      "strings": [
+        {"type": "text", "value": "stratum+tcp://", "nocase": true},
+        {"type": "text", "value": "stratum+ssl://", "nocase": true},
+        {"type": "text", "value": "xmrig", "nocase": true},
+        {"type": "text", "value": "minerd", "nocase": true},
+        {"type": "text", "value": "cryptonight", "nocase": true},
+        {"type": "text", "value": "--donate-level", "nocase": true}
+      ]
+    },
+    {
+      "id": "credential_dumping_indicators",
+      "name": "Credential-dumping tool indicators",
+      "severity": "high",
+      "description": "The file contains strings used by tools that steal passwords and password hashes from Windows (for example Mimikatz modules or a copy of LSASS memory).",
+      "advice": "If this is not a tool you use in your own lab, do not run it and isolate the machine. If it may have run, change passwords from a different device and check for unusual logins.",
+      "mitre": "T1003",
+      "condition": "any",
+      "strings": [
+        {"type": "text", "value": "sekurlsa::", "nocase": true},
+        {"type": "text", "value": "lsadump::", "nocase": true},
+        {"type": "text", "value": "mimikatz", "nocase": true},
+        {"type": "text", "value": "comsvcs.dll MiniDump", "nocase": true},
+        {"type": "text", "value": "comsvcs.dll, MiniDump", "nocase": true},
+        {"type": "text", "value": "reg save hklm\\sam", "nocase": true}
+      ]
+    },
+    {
+      "id": "reverse_shell_indicators",
+      "name": "Reverse shell pattern",
+      "severity": "high",
+      "description": "The file contains a pattern that opens an interactive command shell back to another machine.",
+      "advice": "If this is not a script you wrote for your own lab, do not run it. Delete it and check how it arrived.",
+      "mitre": "T1059.004",
+      "condition": "any",
+      "strings": [
+        {"type": "text", "value": "/dev/tcp/"},
+        {"type": "regex", "value": "\\bnc(?:\\.exe)?[ \\t]+[^\\r\\n]{0,120}?-e[ \\t]+"},
+        {"type": "regex", "value": "\\bncat(?:\\.exe)?[ \\t]+[^\\r\\n]{0,120}?-e[ \\t]+"},
+        {"type": "regex", "value": "\\bsocat[ \\t]+[^\\r\\n]{0,120}?exec:"},
+        {"type": "regex", "value": "bash\\s+-i\\s+>&"},
+        {"type": "regex", "value": "python[23]?[ \\t]+-c[ \\t]+['\"][^\\r\\n]{0,300}socket[^\\r\\n]{0,300}(?:dup2|subprocess)"},
+        {"type": "regex", "value": "mkfifo[ \\t]+[^\\r\\n]{0,120}\\|[ \\t]*(?:nc|ncat|telnet)\\b"}
+      ]
+    },
+    {
+      "id": "encoded_powershell",
+      "name": "Encoded PowerShell command",
+      "severity": "high",
+      "description": "The file contains a PowerShell command that decodes and runs hidden Base64 text. Attackers use this to hide what a command does.",
+      "advice": "Do not run the file. If this came from an email, chat message or download, delete it. If you wrote it yourself, keep it out of shared folders.",
+      "mitre": "T1059.001",
+      "condition": "any",
+      "strings": [
+        {"type": "regex", "value": "(?i)powershell(?:\\.exe)?[^\\r\\n]{0,100}\\s-(?:enc|encodedcommand|e)\\s+[A-Za-z0-9+/=]{32,}"},
+        {"type": "regex", "value": "(?i)(?:FromBase64String\\([^)]{0,300}\\).{0,160}(?:Invoke-Expression|\\biex\\b)|(?:Invoke-Expression|\\biex\\b).{0,160}FromBase64String\\()"}
+      ]
+    },
+    {
+      "id": "download_and_execute",
+      "name": "Download-and-run command",
+      "severity": "high",
+      "description": "The file contains a command that downloads content from the internet and runs it, or uses a Windows tool to fetch a remote file.",
+      "advice": "Do not run the file. Check the URL if one is shown, and download software only from the vendor's official site.",
+      "mitre": "T1105",
+      "condition": "any",
+      "strings": [
+        {"type": "regex", "value": "(?i)(?:curl|wget)(?:\\.exe)?[ \\t]+[^\\r\\n|]{1,200}\\|[ \\t]*(?:ba|z)?sh\\b"},
+        {"type": "regex", "value": "(?i)\\b(?:Invoke-WebRequest|iwr|DownloadString|DownloadFile)\\b[^\\r\\n]{0,200}(?:iex|Invoke-Expression|Start-Process|OutFile)\\b"},
+        {"type": "regex", "value": "(?i)certutil(?:\\.exe)?[ \\t]+[^\\r\\n]{0,40}-urlcache[ \\t]+[^\\r\\n]{0,40}-f[ \\t]+https?://"},
+        {"type": "regex", "value": "(?i)bitsadmin(?:\\.exe)?[ \\t]+[^\\r\\n]{0,80}/transfer"}
+      ]
+    },
+    {
+      "id": "office_macro_autoexec",
+      "name": "Office macro with auto-run and shell use",
+      "severity": "medium",
+      "description": "The file contains an Office macro that runs automatically when the document opens and also uses shell or script execution. This is a common way to run malware from a document.",
+      "advice": "Do not enable macros. If the document arrived unexpectedly, delete it. If it is a real work file, ask the sender to confirm it before opening.",
+      "mitre": "T1204.002",
+      "condition": "all",
+      "strings": [
+        {"type": "regex", "value": "(?i)(?:AutoOpen|Document_Open|Workbook_Open|Auto_Open)\\s*\\("},
+        {"type": "regex", "value": "(?i)(?:WScript\\.Shell|\\bShell\\s*\\(|CreateObject\\s*\\(|powershell)"}
+      ]
+    },
+    {
+      "id": "ransomware_note_indicators",
+      "name": "Ransomware note wording",
+      "severity": "medium",
+      "description": "The file contains wording common in ransomware notes (files are encrypted, plus payment or decryption terms).",
+      "advice": "If this file appeared on your machine without you creating it, disconnect from the network, do not pay, and restore from a known-good backup.",
+      "mitre": "T1486",
+      "condition": "all",
+      "strings": [
+        {"type": "regex", "value": "(?i)your (?:files|documents|photos) (?:have been|are) encrypted"},
+        {"type": "regex", "value": "(?i)(?:bitcoin|btc wallet|decrypt|ransom|monero|xmr)"}
+      ]
+    },
+    {
+      "id": "suspicious_js_packer",
+      "name": "Packed JavaScript (Dean Edwards packer)",
+      "severity": "low",
+      "description": "The file contains JavaScript packed with a common packer. Many benign sites use it, but attackers also use it to hide script behavior.",
+      "advice": "Treat as a weak signal. If the script came from an unknown source, do not open it in a browser.",
+      "mitre": "T1027",
+      "condition": "any",
+      "strings": [
+        {"type": "text", "value": "eval(function(p,a,c,k,e,d)"},
+        {"type": "text", "value": "eval(function(p,a,c,k,e,r)"}
+      ]
+    },
+    {
+      "id": "suspicious_persistence_command",
+      "name": "Persistence or defense-evasion command",
+      "severity": "medium",
+      "description": "The file contains a command that creates a scheduled task or startup entry, deletes shadow copies or backups, or clears the Windows event log. Attackers use these to stay on a machine and remove evidence.",
+      "advice": "If you did not write this command for your own machine, do not run it. If it may have run, check scheduled tasks, startup entries and event logs.",
+      "mitre": "T1053.005",
+      "condition": "any",
+      "strings": [
+        {"type": "regex", "value": "(?i)\\bschtasks(?:\\.exe)?[ \\t]+/create\\b"},
+        {"type": "regex", "value": "(?i)\\breg(?:\\.exe)?[ \\t]+add[^\\r\\n]{0,100}CurrentVersion\\\\Run\\b"},
+        {"type": "regex", "value": "(?i)\\bNew-ScheduledTask\\b"},
+        {"type": "regex", "value": "(?i)\\bvssadmin(?:\\.exe)?[ \\t]+delete[ \\t]+shadows\\b"},
+        {"type": "regex", "value": "(?i)\\bbcdedit(?:\\.exe)?[ \\t]+[^\\r\\n]{0,40}recoveryenabled[ \\t]+no\\b"},
+        {"type": "regex", "value": "(?i)\\bwevtutil(?:\\.exe)?[ \\t]+cl[ \\t]"}
+      ]
+    },
+    {
+      "id": "linux_cron_persistence",
+      "name": "Linux cron persistence pattern",
+      "severity": "medium",
+      "description": "The file contains a crontab edit or a cron entry that downloads or runs code from temporary paths. Attackers use cron to restart malware after a reboot.",
+      "advice": "If you did not add this cron entry yourself, remove it and inspect what it runs. Check other cron files, systemd units and startup scripts.",
+      "mitre": "T1053.003",
+      "condition": "any",
+      "strings": [
+        {"type": "regex", "value": "(?i)\\bcrontab[ \\t]+-[a-z]*[er]\\b"},
+        {"type": "regex", "value": "(?i)/etc/cron\\.(?:d|daily|hourly|weekly)\\b"},
+        {"type": "regex", "value": "(?i)\\*/\\d+ \\* \\* \\* \\* [^\\r\\n]{0,100}(?:curl|wget|base64|/tmp/|/dev/shm)"}
+      ]
+    }
+  ]
+}

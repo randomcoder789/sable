@@ -1,0 +1,48 @@
+/* Sable 2.x helpers: fix boxes, tags, checkbox chips */
+.fix-box {
+  margin-top: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+}
+.fix-box > summary { cursor: pointer; line-height: 1.5; }
+.fix-box .evidence { display: block; word-break: break-word; white-space: pre-wrap; margin: 4px 0; }
+.fix-steps { line-height: 1.65; }
+button.tag { cursor: pointer; font: inherit; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.table td .hint { margin-top: 2px; }
+.chips label.check { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
+.chips label.check code { font-size: 12px; }
+/* Sable 2.2.0: Bug Bounty helpers */
+.scope-box { max-height: 300px; overflow: auto; }
+.scope-list { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--subtext); line-height: 1.65; overflow-wrap: anywhere; }
+.scope-list li { margin-bottom: 3px; }
+.target-list { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; background: var(--field); }
+.target-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 3px 0; cursor: pointer; overflow-wrap: anywhere; }
+.target-row input { accent-color: var(--accent); width: 15px; height: 15px; flex: none; }
+.report-preview { max-height: 320px; overflow: auto; }
+.find-box { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--panel); }
+.find-box + .find-box { margin-top: 8px; }
+details.fix-box > summary { font-weight: 600; font-size: 13px; }
+@media (max-width: 720px) {
+  .fix-box .row { flex-wrap: wrap; }
+}
+
+/* v2.3.0: deep hunt reproduction chains and the agent swarm panel */
+.chain-list { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.chain-list li { font-size: 12.5px; }
+.chain-req { word-break: break-word; white-space: pre-wrap; }
+.deep-chain .meta-grid { margin-top: 10px; }
+.agent-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.agent-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--panel); }
+.agent-card.agent-working { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.agent-head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.agent-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; opacity: 0.6; }
+.agent-card.agent-working .agent-dot { background: var(--accent); opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); animation: agent-pulse 1.2s ease-in-out infinite; }
+.agent-card.agent-done .agent-dot { background: #4fd1a1; opacity: 1; }
+.agent-doing { font-size: 12.5px; margin: 6px 0 2px; word-break: break-word; }
+.coverage { height: 8px; border-radius: 999px; background: rgba(147, 164, 196, 0.16); overflow: hidden; margin-top: 8px; }
+.coverage > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6ea8ff, #8b7cf6); transition: width 0.4s ease; }
+@keyframes agent-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+@media (max-width: 900px) { .agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .agent-grid { grid-template-columns: 1fr; } }

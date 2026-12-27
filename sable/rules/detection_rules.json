@@ -1,0 +1,725 @@
+{
+ "version": "2.3.0",
+ "description": "Sable advanced detection rules. Each rule fires on log lines or JSON events. Categories carry default auto-response actions. Edit with care and re-run the self-test.",
+ "severity_order": [
+  "critical",
+  "high",
+  "medium",
+  "low",
+  "info"
+ ],
+ "categories": {
+  "data_theft": {
+   "label": "Data theft & leaks",
+   "auto": [
+    "block_ip",
+    "lock_account",
+    "raise_alert"
+   ],
+   "advice": "Treat this as possible data theft. Save the evidence, find out which data was touched, block the source, lock the account and check your notification duties (OAIC and ReportCyber)."
+  },
+  "ransomware": {
+   "label": "Ransomware",
+   "auto": [
+    "block_ip",
+    "kill_process",
+    "raise_alert"
+   ],
+   "advice": "Treat this as ransomware behaviour. Disconnect the device from the network, do not pay, keep it powered on for evidence, and restore from a known-good offline backup."
+  },
+  "credential": {
+   "label": "Credential attacks",
+   "auto": [
+    "block_ip",
+    "lock_account",
+    "raise_alert"
+   ],
+   "advice": "Credential attack signs. Block the source, lock or reset the affected accounts, turn on strong MFA and check what the account did next."
+  },
+  "web_app": {
+   "label": "Web app & API attacks",
+   "auto": [
+    "block_ip",
+    "raise_alert"
+   ],
+   "advice": "Web attack signs. Block the source at your firewall or reverse proxy, check whether the request succeeded, patch the endpoint and read the logs around the event."
+  },
+  "insider": {
+   "label": "Insider & lateral movement",
+   "auto": [
+    "block_ip",
+    "kill_process",
+    "lock_account",
+    "raise_alert"
+   ],
+   "advice": "Possible insider or lateral movement. Check who owns the account and host, keep the logs, isolate the host and review what was created or installed."
+  },
+  "supply_chain": {
+   "label": "Supply chain & dependencies",
+   "auto": [
+    "quarantine_file",
+    "raise_alert"
+   ],
+   "advice": "Supply-chain risk. Check the package name, version and install scripts before you install or run anything; pin the version and verify checksums or signatures."
+  }
+ },
+ "rules": [
+  {
+   "id": "dt_db_large_read",
+   "title": "Unusually large database read",
+   "category": "data_theft",
+   "severity": "high",
+   "mitre": "T1213",
+   "patterns": [
+    "\\b(select|copy|pg_dump|mysqldump|mongodump)\\b"
+   ],
+   "detail": "A database query or dump returned an unusually large number of rows.",
+   "value_field": "rows",
+   "value_min": 5000,
+   "description": "Single query or dump that returned 5,000+ rows. Bulk reads of customer tables are how large leaks start."
+  },
+  {
+   "id": "dt_db_read_burst",
+   "title": "Unusual database read burst across many tables",
+   "category": "data_theft",
+   "severity": "high",
+   "mitre": "T1213",
+   "patterns": [
+    "\\bselect\\b.{0,80}\\bfrom\\b"
+   ],
+   "detail": "Unusual burst of database reads across several tables.",
+   "count": 40,
+   "window_minutes": 10,
+   "group_by": [
+    "user",
+    "src_ip"
+   ],
+   "distinct_field": "table",
+   "distinct_count": 5,
+   "description": "40+ SELECT statements from one account and source in 10 minutes, across 5+ different tables."
+  },
+  {
+   "id": "dt_bulk_export",
+   "title": "Bulk export of customer records",
+   "category": "data_theft",
+   "severity": "high",
+   "mitre": "T1567",
+   "patterns": [
+    "\\b(export|csv|parquet|download)\\b"
+   ],
+   "detail": "Bulk export of many records.",
+   "value_field": "rows",
+   "value_min": 10000,
+   "description": "An export job or download that produced 10,000+ rows."
+  },
+  {
+   "id": "dt_dump_tool",
+   "title": "Database dump or cloud-sync tool used on a server",
+   "category": "data_theft",
+   "severity": "high",
+   "mitre": "T1567",
+   "patterns": [
+    "\\b(pg_dump|mysqldump|mongodump|rclone\\s+(copy|sync)|aws\\s+s3\\s+(cp|sync)|azcopy|gsutil\\s+rsync)\\b"
+   ],
+   "detail": "Database dump or cloud-sync tool was used. This is a common way to copy a database out fast."
+  },
+  {
+   "id": "dt_large_outbound",
+   "title": "Large outbound data transfer",
+   "category": "data_theft",
+   "severity": "high",
+   "mitre": "T1048",
+   "patterns": [
+    "\\b(bytes_out|outbound|egress)\\b"
+   ],
+   "detail": "Very large outbound data transfer from one host.",
+   "value_field": "bytes_out",
+   "value_min": 250000000,
+   "description": "A single outbound flow of 250 MB or more. Normal browsing and updates are far smaller."
+  },
+  {
+   "id": "dt_outbound_burst",
+   "title": "Many outbound transfers from one host",
+   "category": "data_theft",
+   "severity": "medium",
+   "mitre": "T1048",
+   "patterns": [
+    "\\b(bytes_out|outbound|egress)\\b"
+   ],
+   "detail": "Many outbound transfers from one host in a short time.",
+   "count": 15,
+   "window_minutes": 15,
+   "group_by": [
+    "src_ip"
+   ],
+   "value_field": "bytes_out",
+   "value_min": 10000000,
+   "description": "15+ outbound transfers of 10 MB or more from one source in 15 minutes."
+  },
+  {
+   "id": "dt_new_admin_account",
+   "title": "New admin or superuser account created",
+   "category": "data_theft",
+   "severity": "high",
+   "mitre": "T1136",
+   "patterns": [
+    "\\bgrant\\s+(all|superuser|admin)\\b",
+    "\\balter\\s+user\\b.{0,50}\\b(superuser|admin)\\b",
+    "\\badd\\s+user\\b.{0,50}\\b(sudo|wheel|administrators|admin)\\b",
+    "\\bnet\\s+localgroup\\s+administrators\\b.{0,40}\\/add\\b",
+    "\\busermod\\s+-a?G\\s+(sudo|wheel|admin|docker)\\b",
+    "\\bcreate\\s+user\\b.{0,50}\\b(superuser|admin)\\b",
+    "\\bAdd-LocalGroupMember\\b.{0,60}\\b(Administrators|admin)\\b"
+   ],
+   "detail": "A new admin or superuser account was created or given full privileges. Attackers add their own way back in."
+  },
+  {
+   "id": "dt_stolen_session",
+   "title": "Stolen or replayed session cookie or token",
+   "category": "data_theft",
+   "severity": "high",
+   "mitre": "T1539",
+   "patterns": [
+    "\\b(session|cookie|sid|bearer token)\\b.{0,60}\\b(hijack\\w*|replay\\w*|reus\\w*|stolen|mismatch|ip_changed|ua_changed|device_changed|from a new device|new user-agent|different ip)\\b",
+    "\\bsession_(hijack|replay|reuse|theft)\\b",
+    "\\b(cookie|session) (without|but no) (a )?(fresh )?login\\b"
+   ],
+   "detail": "A session cookie or token was reused, replayed or taken over. The thief can act as the user without a password."
+  },
+  {
+   "id": "rw_shadow_copy_delete",
+   "title": "Shadow copies being deleted",
+   "category": "ransomware",
+   "severity": "critical",
+   "mitre": "T1490",
+   "patterns": [
+    "\\bvssadmin(\\.exe)?\\b.{0,30}\\bdelete\\s+shadows\\b",
+    "\\bwmic\\b.{0,30}\\bshadowcopy\\b.{0,20}\\bdelete\\b",
+    "\\bshadowcopy\\s+delete\\b",
+    "\\bWin32_ShadowCopy\\b.{0,60}\\bDelete\\b",
+    "\\bvssadmin(\\.exe)?\\b.{0,30}\\bdelete\\s+shadowstorage\\b"
+   ],
+   "detail": "Shadow copies are being deleted. Ransomware does this first so victims cannot restore files."
+  },
+  {
+   "id": "rw_backup_tamper",
+   "title": "Backup or recovery settings tampered with",
+   "category": "ransomware",
+   "severity": "critical",
+   "mitre": "T1490",
+   "patterns": [
+    "\\bbcdedit\\b.{0,60}\\brecoveryenabled\\s+no\\b",
+    "\\bbcdedit\\b.{0,60}\\bbootstatuspolicy\\s+ignoreallfailures\\b",
+    "\\bwbadmin(\\.exe)?\\b.{0,40}\\bdelete\\s+(catalog|systemstatebackup)\\b",
+    "\\bRemove-Item\\b[^\\n]{0,80}\\bBackups?\\b",
+    "\\brm\\s+-rf\\s+[^\\n]{0,40}\\b(backups?|backup-db|var/backups)\\b",
+    "\\bDisable-NetfirewallRule\\b"
+   ],
+   "detail": "Backup, recovery or firewall settings are being changed. Ransomware often disables recovery before encrypting."
+  },
+  {
+   "id": "rw_security_log_clear",
+   "title": "Security logs being cleared",
+   "category": "ransomware",
+   "severity": "high",
+   "mitre": "T1070.001",
+   "patterns": [
+    "\\bwevtutil(\\.exe)?\\s+(cl|clear-log)\\b",
+    "\\bClear-EventLog\\b",
+    "\\bRemove-EventLog\\b",
+    ">\\s*/var/log/auth\\.log\\b",
+    "\\btruncate\\s+-s\\s*0\\s+/var/log/"
+   ],
+   "detail": "Security logs are being cleared, which hides what the attacker did."
+  },
+  {
+   "id": "rw_backup_service_stop",
+   "title": "Backup service stopped",
+   "category": "ransomware",
+   "severity": "high",
+   "mitre": "T1489",
+   "patterns": [
+    "\\b(net\\s+stop|sc\\s+stop|Stop-Service)\\b.{0,40}\\b(wbengine|veeam\\w*|backup\\w*|vss|acronis\\w*|commvault)\\b",
+    "\\bsystemctl\\s+stop\\s+[^\\n]{0,40}\\b(backup\\w*|veeam\\w*|borg\\w*|restic\\w*)\\b",
+    "\\bkilling\\s+backup\\b"
+   ],
+   "detail": "The backup service was stopped. Check who did it and whether a backup was running."
+  },
+  {
+   "id": "rw_mass_rename",
+   "title": "Mass file rename or encryption",
+   "category": "ransomware",
+   "severity": "critical",
+   "mitre": "T1486",
+   "patterns": [
+    "\\b(renamed?|renaming|encrypt(ed|ing)?|cipher|crypted)\\b[^\\n]{0,120}\\.(locked|enc|encrypted|crypt|ryk|wncry|conti|lockbit|blackcat|cl0p|ransom|ryuk|akira|medusa|play)\\b"
+   ],
+   "detail": "Mass file rename with ransomware-style extensions.",
+   "count": 8,
+   "window_minutes": 5,
+   "group_by": [
+    "host"
+   ],
+   "distinct_field": "path",
+   "distinct_count": 5,
+   "description": "8+ rename or encrypt events to ransom extensions in 5 minutes, on 5+ different files."
+  },
+  {
+   "id": "rw_ransom_ext_spray",
+   "title": "Many files given a ransomware extension",
+   "category": "ransomware",
+   "severity": "critical",
+   "mitre": "T1486",
+   "patterns": [
+    "\\.(locked|encrypted|crypt|lockbit|conti|ryuk|blackmatter|revil|medusa|akira|clop|phobos|dharma|stop|djvu)\\b"
+   ],
+   "detail": "Many files were renamed to a ransomware extension.",
+   "count": 10,
+   "window_minutes": 10,
+   "group_by": [
+    "host"
+   ],
+   "distinct_field": "path",
+   "distinct_count": 5,
+   "description": "10+ files with a known ransomware extension in 10 minutes."
+  },
+  {
+   "id": "rw_ransom_note",
+   "title": "Ransom note dropped",
+   "category": "ransomware",
+   "severity": "critical",
+   "mitre": "T1486",
+   "patterns": [
+    "\\b(readme[_-]?(restore|decrypt|recover)[-_]?\\w*|how[_-]?to[_-]?decrypt|decrypt[_-]?instructions|restore[_-]?my[_-]?files|recover[_-]?files|!?!?readme|ransom[_-]?note)\\b",
+    "\\bransom note\\b"
+   ],
+   "detail": "A ransom note file was written. Do not follow its instructions; keep it as evidence."
+  },
+  {
+   "id": "cr_password_spray",
+   "title": "Password spraying",
+   "category": "credential",
+   "severity": "high",
+   "mitre": "T1110.003",
+   "patterns": [
+    "\\b(login failed|failed login|authentication fail(ed|ure)?|auth failed|invalid (password|credentials|user(name)?)|bad password|failed password|logon failure|failed authentication)\\b"
+   ],
+   "detail": "Password spraying: many failed logins against several accounts from one source.",
+   "count": 12,
+   "window_minutes": 10,
+   "group_by": [
+    "src_ip"
+   ],
+   "distinct_field": "user",
+   "distinct_count": 6,
+   "description": "12+ failed logins from one IP in 10 minutes across 6+ different usernames."
+  },
+  {
+   "id": "cr_credential_stuffing",
+   "title": "Credential stuffing",
+   "category": "credential",
+   "severity": "high",
+   "mitre": "T1110.004",
+   "patterns": [
+    "\\b(login failed|failed login|authentication fail(ed|ure)?|auth failed|invalid (password|credentials|user(name)?)|bad password|failed password|logon failure|failed authentication)\\b"
+   ],
+   "detail": "Credential stuffing: a large number of failed logins across many accounts from one source.",
+   "count": 30,
+   "window_minutes": 15,
+   "group_by": [
+    "src_ip"
+   ],
+   "distinct_field": "user",
+   "distinct_count": 15,
+   "description": "30+ failed logins from one IP in 15 minutes across 15+ usernames (leaked password lists being replayed)."
+  },
+  {
+   "id": "cr_single_account_bruteforce",
+   "title": "Repeated failed logins for one account",
+   "category": "credential",
+   "severity": "high",
+   "mitre": "T1110.001",
+   "patterns": [
+    "\\b(login failed|failed login|authentication fail(ed|ure)?|auth failed|invalid (password|credentials|user(name)?)|bad password|failed password|logon failure|failed authentication)\\b"
+   ],
+   "detail": "Repeated failed logins against one account (brute force).",
+   "count": 15,
+   "window_minutes": 5,
+   "group_by": [
+    "user"
+   ],
+   "description": "15+ failed logins for the same user in 5 minutes."
+  },
+  {
+   "id": "cr_fail_then_success",
+   "title": "Many failed logins then a success",
+   "category": "credential",
+   "severity": "high",
+   "mitre": "T1078",
+   "kind": "sequence",
+   "fail_patterns": [
+    "\\b(login failed|failed login|authentication fail(ed|ure)?|auth failed|invalid (password|credentials|user(name)?)|bad password|failed password|logon failure|failed authentication)\\b"
+   ],
+   "success_patterns": [
+    "\\b(accepted password|accepted publickey|login success(ful)?|logged in|session opened|authenticated successfully|authentication succeeded|status=success)\\b"
+   ],
+   "count": 5,
+   "window_minutes": 15,
+   "group_by": [
+    "user"
+   ],
+   "detail": "Many failed logins for one account were followed by a successful login. Treat the account as compromised until proven otherwise.",
+   "description": "5+ failures for one user followed by a success within 15 minutes (a successful password guess or stuffing hit)."
+  },
+  {
+   "id": "cr_impossible_travel",
+   "title": "Impossible travel for one user",
+   "category": "credential",
+   "severity": "high",
+   "mitre": "T1078",
+   "kind": "travel",
+   "max_hours": 6,
+   "min_km": 3000,
+   "detail": "One user logged in from two distant countries too close together in time. The account may be shared, stolen or behind a proxy.",
+   "description": "Two logins for the same user from countries more than 3,000 km apart, less than 6 hours apart."
+  },
+  {
+   "id": "cr_mfa_fatigue",
+   "title": "MFA push fatigue",
+   "category": "credential",
+   "severity": "high",
+   "mitre": "T1621",
+   "patterns": [
+    "(mfa|2fa|two-factor|multi-factor).{0,40}(push|prompt|request|notification)",
+    "\\bpush\\b[^\\n]{0,40}\\b(denied|declined|rejected|timeout|fatigue)\\b"
+   ],
+   "detail": "MFA push fatigue: repeated MFA prompts, including denied ones. An attacker may have the password and is waiting for one tap.",
+   "count": 4,
+   "window_minutes": 10,
+   "group_by": [
+    "user",
+    "src_ip"
+   ],
+   "description": "4+ MFA prompts for one user in 10 minutes."
+  },
+  {
+   "id": "cr_mfa_bypass",
+   "title": "MFA disabled, reset or bypassed",
+   "category": "credential",
+   "severity": "high",
+   "mitre": "T1556",
+   "patterns": [
+    "\\b(mfa|2fa|two-factor|multi-factor)\\b.{0,40}\\b(disabled|bypassed|reset|removed|turned off|weaker|downgraded|enrolled new|new device enrolled)\\b",
+    "\\b(disable[-_ ]mfa|mfa disabled|reset mfa|bypass mfa|legacy auth(entication)? enabled|app password created)\\b"
+   ],
+   "detail": "MFA was disabled, reset or bypassed. Check whether the user asked for it, then review the account's sessions."
+  },
+  {
+   "id": "cr_credential_dump",
+   "title": "Credential dumping tool or command",
+   "category": "credential",
+   "severity": "critical",
+   "mitre": "T1003",
+   "patterns": [
+    "\\b(mimikatz|sekurlsa|procdump\\b[^\\n]{0,40}lsass|lsass(\\.exe)?[^\\n]{0,40}(dump|minidump)|comsvcs\\.dll[^\\n]{0,40}minidump|reg\\s+save\\s+hklm\\\\sam|ntdsutil|secretsdump|pypykatz|cat\\s+/etc/shadow|copy\\s+/etc/shadow)\\b"
+   ],
+   "detail": "A known credential-dumping tool or command was used. Someone may be stealing passwords and hashes from memory or disk."
+  },
+  {
+   "id": "web_sqli",
+   "title": "SQL injection attempt",
+   "category": "web_app",
+   "severity": "high",
+   "mitre": "T1190",
+   "patterns": [
+    "(\\bunion\\b(\\s+all)?\\s+\\bselect\\b|\\bor\\s+1\\s*=\\s*1\\b|'\\s*(or|and)\\s+'?\\w+'?\\s*=\\s*'?\\w+|;\\s*drop\\s+table\\b|sleep\\s*\\(\\s*\\d+\\s*\\)|benchmark\\s*\\(|information_schema|xp_cmdshell|waitfor\\s+delay|load_file\\s*\\(|extractvalue\\s*\\(|'\\s*--|%27%20(or|and)%20|%27%20or\\s+1=1)"
+   ],
+   "detail": "SQL injection attempt in a request. The attacker is trying to make the database run their commands."
+  },
+  {
+   "id": "web_path_traversal",
+   "title": "Path traversal attempt",
+   "category": "web_app",
+   "severity": "high",
+   "mitre": "T1190",
+   "patterns": [
+    "(\\.\\./\\.\\./|\\.\\.\\\\\\.\\.\\\\|%2e%2e%2f|%2e%2e/|\\.\\.%2f|%252e%252e|/etc/passwd|/etc/shadow|windows/win\\.ini|boot\\.ini|proc/self/environ)"
+   ],
+   "detail": "Path traversal attempt: someone tried to read files outside the website folder."
+  },
+  {
+   "id": "web_ssrf",
+   "title": "Server-side request forgery (SSRF) attempt",
+   "category": "web_app",
+   "severity": "high",
+   "mitre": "T1190",
+   "patterns": [
+    "(?i)((url|uri|dest|target|callback|webhook|image|feed|proxy|fetch|host|endpoint)=(https?%3a|https?:)?(//|%2f%2f)(127\\.0\\.0\\.1|localhost|0\\.0\\.0\\.0|169\\.254\\.169\\.254|\\[::1\\]|10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|192\\.168\\.\\d{1,3}\\.\\d{1,3}|172\\.(1[6-9]|2\\d|3[01])\\.\\d{1,3}\\.\\d{1,3}|metadata\\.google\\.internal|metadata\\.azure\\.com))"
+   ],
+   "detail": "SSRF attempt: a parameter points the server at an internal address (cloud metadata or localhost)."
+  },
+  {
+   "id": "web_scanner_probe",
+   "title": "Web scanner or sensitive-file probing",
+   "category": "web_app",
+   "severity": "medium",
+   "mitre": "T1595",
+   "patterns": [
+    "(/wp-login\\.php|/wp-admin\\b|/phpmyadmin\\b|/pma\\b|/\\.env\\b|/\\.git/config|/xmlrpc\\.php|/cgi-bin/|/actuator/(env|heapdump)|/server-status|/\\.aws/credentials|sqlmap|nikto|nmap\\b|masscan|acunetix|nessus|dirbuster|gobuster|wfuzz)"
+   ],
+   "detail": "Web vulnerability scanner or sensitive-file probing from one source.",
+   "count": 5,
+   "window_minutes": 10,
+   "group_by": [
+    "src_ip"
+   ],
+   "description": "5+ probes for admin pages, secret files or scanner tools from one IP in 10 minutes."
+  },
+  {
+   "id": "web_login_bruteforce",
+   "title": "Password guessing against the web login",
+   "category": "web_app",
+   "severity": "high",
+   "mitre": "T1110.001",
+   "patterns": [
+    "method=(POST|GET)\\b[^\\n]{0,80}\\bpath=/(login|signin|sign-in|admin|wp-login\\.php|api/auth|auth/token|session)\\S*[^\\n]{0,80}\\bstatus=(401|403)\\b",
+    "(POST|GET)\\s+/(login|signin|sign-in|admin|wp-login\\.php|api/auth|auth/token|session)\\S*\\s+HTTP/[\\d.]+[^\\n]{0,10}\\b(401|403)\\b"
+   ],
+   "detail": "Password guessing against the web login.",
+   "count": 15,
+   "window_minutes": 5,
+   "group_by": [
+    "src_ip"
+   ],
+   "description": "15+ failed (401/403) login requests from one IP in 5 minutes."
+  },
+  {
+   "id": "web_auth_bypass",
+   "title": "Authentication or authorisation bypass",
+   "category": "web_app",
+   "severity": "high",
+   "mitre": "T1078",
+   "patterns": [
+    "(\"alg\"\\s*:\\s*\"none\"|alg\\s*[:=]\\s*none\\b)",
+    "\\b(role=admin\\b[^\\n]{0,40}\\b(is_admin=true|access=granted)|is_admin=true[^\\n]{0,40}\\brole=admin)\\b",
+    "/admin\\S*[^\\n]{0,60}\\b(without|no)\\s+(auth|token|login|session)\\b"
+   ],
+   "detail": "Broken authentication or authorisation bypass attempt (forged JWT, forced admin role or admin page without a login)."
+  },
+  {
+   "id": "web_xss",
+   "title": "Cross-site scripting (XSS) payload",
+   "category": "web_app",
+   "severity": "medium",
+   "mitre": "T1059.007",
+   "patterns": [
+    "(<script[^>]*>|%3cscript|onerror\\s*=|onload\\s*=|javascript:\\s*\\w|document\\.cookie\\s*[;,)=])"
+   ],
+   "detail": "XSS payload in a request. The attacker is trying to run script in another user's browser."
+  },
+  {
+   "id": "in_new_service",
+   "title": "New service or startup entry created",
+   "category": "insider",
+   "severity": "high",
+   "mitre": "T1543",
+   "patterns": [
+    "\\bsc(\\.exe)?\\s+create\\b",
+    "\\bNew-Service\\b",
+    "\\bsystemctl\\s+(enable|start)\\s+[A-Za-z0-9@_.-]+",
+    "\\bchkconfig\\s+--add\\b",
+    "\\brc-update\\s+add\\b",
+    "\\breg\\s+add\\b[^\\n]{0,80}\\bCurrentVersion\\\\Run\\b"
+   ],
+   "detail": "A new service or startup entry was created. Services run without anyone logged in, so attackers use them to stay."
+  },
+  {
+   "id": "in_remote_tool",
+   "title": "Remote-access or tunnelling tool named",
+   "category": "insider",
+   "severity": "high",
+   "mitre": "T1219",
+   "patterns": [
+    "\\b(AnyDesk|TeamViewer|ScreenConnect|ConnectWise|RustDesk|LogMeIn|Splashtop|Atera|ngrok|cloudflared|Tailscale|ZeroTier|UltraViewer|Chrome Remote Desktop|Supremo|remoting_host)\\b"
+   ],
+   "detail": "A remote-access or tunnelling tool was named in the activity. Confirm the user installed it."
+  },
+  {
+   "id": "in_lateral_remote",
+   "title": "Lateral movement tool or remote admin use",
+   "category": "insider",
+   "severity": "high",
+   "mitre": "T1021.002",
+   "patterns": [
+    "\\b(psexec(\\.exe)?|paexec|smbexec|wmiexec|PsExecSvc)\\b",
+    "\\bwmic\\s+/node:",
+    "\\bwinrs\\s+-r:",
+    "\\bInvoke-Command\\s+-ComputerName\\b",
+    "\\bEnter-PSSession\\b",
+    "\\bmstsc(\\.exe)?\\s+/v:",
+    "\\bxfreerdp\\b",
+    "\\brdesktop\\b",
+    "\\bsmbclient\\b",
+    "\\bnet\\s+use\\s+\\\\\\\\",
+    "\\\\\\\\\\S+\\\\ADMIN\\$"
+   ],
+   "detail": "Remote execution or lateral movement (PsExec, WMI, WinRM, SMB share or RDP client). One machine may be being used to reach others."
+  },
+  {
+   "id": "in_remote_logon_burst",
+   "title": "Remote logins (SMB/RDP) from several hosts",
+   "category": "insider",
+   "severity": "medium",
+   "mitre": "T1021",
+   "patterns": [
+    "\\b(logon_type|logontype|logon type)\\s*[=:]\\s*(3|10)\\b"
+   ],
+   "detail": "Remote logins (type 3 SMB or type 10 RDP) for one account from several sources.",
+   "count": 6,
+   "window_minutes": 10,
+   "group_by": [
+    "user"
+   ],
+   "distinct_field": "src_ip",
+   "distinct_count": 2,
+   "description": "6+ network or RDP logons for one user from 2+ hosts in 10 minutes."
+  },
+  {
+   "id": "in_lolbin_windows",
+   "title": "Living-off-the-land binary abuse (Windows)",
+   "category": "insider",
+   "severity": "high",
+   "mitre": "T1218",
+   "patterns": [
+    "\\bcertutil(\\.exe)?\\b[^\\n]{0,60}(-urlcache|-decode|-decodehex|-encode|https?://)",
+    "\\bbitsadmin(\\.exe)?\\b[^\\n]{0,60}(/transfer|/addfile|https?://)",
+    "\\bmshta(\\.exe)?\\b[^\\n]{0,80}(https?://|javascript:|vbscript:)",
+    "\\brundll32(\\.exe)?\\b[^\\n]{0,80}(javascript:|url\\.dll|comsvcs)",
+    "\\bregsvr32(\\.exe)?\\b[^\\n]{0,80}(scrobj|/i:https?://)",
+    "\\bwmic(\\.exe)?\\s+process\\s+call\\s+create\\b",
+    "\\bpowershell(\\.exe)?\\b[^\\n]{0,40}(-enc(odedcommand)?\\b|-w(indowstyle)?\\s+hidden|downloadstring|invoke-expression|\\biex\\b|bypass\\s+-executionpolicy|-nop\\b[^\\n]{0,30}-w\\b)",
+    "\\bInstallUtil(\\.exe)?\\b[^\\n]{0,60}https?://",
+    "\\bmsbuild(\\.exe)?\\b[^\\n]{0,60}https?://",
+    "\\bmsiexec(\\.exe)?\\b[^\\n]{0,60}https?://",
+    "\\breg\\s+add\\b[^\\n]{0,80}\\bCurrentVersion\\\\Run\\b",
+    "\\bschtasks(\\.exe)?\\s+/create\\b",
+    "\\bat(\\.exe)?\\s+\\d{1,2}:\\d{2}\\b"
+   ],
+   "detail": "Living-off-the-land binary abuse: built-in Windows tools (PowerShell, certutil, mshta and others) used to download or run code."
+  },
+  {
+   "id": "in_lolbin_linux",
+   "title": "Download-and-run or reverse shell (Linux)",
+   "category": "insider",
+   "severity": "high",
+   "mitre": "T1059.004",
+   "patterns": [
+    "\\b(curl|wget)\\b[^\\n|;]*https?://[^\\n|;]*\\|\\s*(sudo\\s+)?(ba|z|da)?sh\\b",
+    "\\bbase64\\s+(-d|--decode)\\s*\\|\\s*(ba|z)?sh\\b",
+    "\\bpython[23]?\\s+-c\\s+[^\\n]*(socket|urllib|base64)[^\\n]*(exec|system|connect)\\b",
+    "\\bnc\\b[^\\n]{0,40}(-e\\s+/bin/(ba)?sh|-c\\s+/bin/(ba)?sh)",
+    "\\bsocat\\b[^\\n]{0,60}exec:",
+    "\\bchmod\\s+\\+x\\s+/tmp/\\S+",
+    "\\bnohup\\b[^\\n]{0,60}(/tmp/|/dev/shm/)"
+   ],
+   "detail": "Linux download-and-run or reverse-shell pattern (piped script, base64 shell, netcat or socat shell)."
+  },
+  {
+   "id": "in_suspicious_useradd",
+   "title": "Account created or changed with root properties",
+   "category": "insider",
+   "severity": "high",
+   "mitre": "T1136.001",
+   "patterns": [
+    "\\buseradd\\b[^\\n]{0,60}(\\s-o\\b|\\s-u\\s+0\\b)",
+    "\\becho\\b[^\\n]{0,80}:\\d+:\\d+[^\\n]{0,40}>>?\\s*/etc/passwd\\b",
+    "\\busermod\\s+-u\\s+0\\b",
+    "\\bvisudo\\b[^\\n]{0,60}NOPASSWD:\\s*ALL\\b",
+    "\\bAdd-LocalUser\\b[^\\n]{0,80}\\b(backdoor|hidden|system)\\b"
+   ],
+   "detail": "A user account was created or changed with root-level properties (UID 0, passwordless sudo or a direct passwd edit)."
+  },
+  {
+   "id": "in_archive_staging",
+   "title": "Sensitive folders archived and sent out",
+   "category": "insider",
+   "severity": "high",
+   "mitre": "T1560",
+   "patterns": [
+    "\\btar\\b[^\\n]{0,80}&&[^\\n]{0,80}\\b(curl|wget|nc|scp|rclone)\\b",
+    "\\b(zip|7z|rar)\\b[^\\n]{0,50}\\b(a|-r)\\b[^\\n]{0,60}\\b(users|data|backup|customers|home|etc|var/www)\\b"
+   ],
+   "detail": "An archive of sensitive folders was created and sent out (possible exfiltration staging)."
+  },
+  {
+   "id": "sc_remote_install",
+   "title": "Package or script installed from a URL",
+   "category": "supply_chain",
+   "severity": "high",
+   "mitre": "T1195.002",
+   "patterns": [
+    "\\bpip3?\\s+install\\b[^\\n]{0,80}https?://",
+    "\\bpip\\s+install\\b[^\\n]{0,80}--(extra-)?index-url\\s+http://",
+    "\\bnpm\\s+install\\b[^\\n]{0,80}(git\\+|https?://|github:)",
+    "\\bbash\\s+<\\(\\s*curl\\b",
+    "\\biex\\s*\\(\\s*(new-object\\s+net\\.webclient|iwr\\b|invoke-webrequest)",
+    "\\biwr\\b[^\\n|]{0,120}\\|\\s*iex\\b",
+    "\\binvoke-webrequest\\b[^\\n|]{0,120}\\|\\s*iex\\b"
+   ],
+   "detail": "A package or script was installed directly from a URL or inline remote script, bypassing the normal package registry checks."
+  },
+  {
+   "id": "sc_install_hook_remote",
+   "title": "Package install hook runs remote code",
+   "category": "supply_chain",
+   "severity": "high",
+   "mitre": "T1195.002",
+   "patterns": [
+    "(postinstall|preinstall|prepare|install)\\s*[\\\"'\\\\]*\\s*[:=][^\\n]{0,80}\\b(curl|wget|powershell|cmd\\s+/c|child_process|https?://)"
+   ],
+   "detail": "A package install hook (preinstall/postinstall) runs remote code. This is how malicious npm and PyPI packages spread."
+  },
+  {
+   "id": "sc_typosquat_compromise",
+   "title": "Look-alike, malicious or compromised package",
+   "category": "supply_chain",
+   "severity": "high",
+   "mitre": "T1195.002",
+   "patterns": [
+    "\\b(typosquat\\w*|dependency confusion|malicious (package|library|npm|pip|pypi)|(npm|pip|pypi|package|dependency)[^\\n]{0,40}(compromised|hijacked|backdoored|taken over)|(compromised|backdoored|malicious)\\s+(package|dependency|version|release))\\b"
+   ],
+   "detail": "Report of a compromised, malicious or look-alike package. Check whether it is installed or in your lockfile."
+  },
+  {
+   "id": "sc_tls_integrity_bypass",
+   "title": "TLS, signature or lockfile checks disabled for installs",
+   "category": "supply_chain",
+   "severity": "high",
+   "mitre": "T1553",
+   "patterns": [
+    "\\b--trusted-host\\b",
+    "\\bstrict-ssl\\s*=?\\s*false\\b",
+    "\\bsslverify\\s*=?\\s*false\\b",
+    "\\bGIT_SSL_NO_VERIFY\\b",
+    "\\bNODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*0\\b",
+    "--no-(integrity|package-lock|verify)\\b",
+    "\\bsecurity\\s*=\\s*off\\b",
+    "\\b--allow-insecure\\b"
+   ],
+   "detail": "TLS, signature or lockfile integrity checks were disabled for installs. An attacker on the network could swap the package."
+  },
+  {
+   "id": "sc_ci_pwn_request",
+   "title": "Dangerous CI workflow pattern (pwn request)",
+   "category": "supply_chain",
+   "severity": "high",
+   "mitre": "T1195.002",
+   "patterns": [
+    "\\bpull_request_target\\b[^\\n]{0,80}\\b(secrets|permissions:\\s*write|run:)",
+    "\\bgithub\\.event\\.pull_request\\.(head|title|body)[^\\n]{0,80}\\b(secrets|run:|eval)",
+    "\\bissue_comment\\b[^\\n]{0,80}\\bsecrets\\."
+   ],
+   "detail": "Dangerous CI workflow pattern: untrusted pull-request input combined with secrets or write access."
+  }
+ ]
+}

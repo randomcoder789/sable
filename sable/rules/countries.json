@@ -1,0 +1,1092 @@
+{
+"AD": {
+"lat": 42.55,
+"lon": 1.6,
+"name": "Andorra"
+},
+"AE": {
+"lat": 23.47,
+"lon": 54.55,
+"name": "United Arab Emirates"
+},
+"AF": {
+"lat": 34.16,
+"lon": 66.5,
+"name": "Afghanistan"
+},
+"AG": {
+"lat": 17.06,
+"lon": -61.8,
+"name": "Antigua and Barbuda"
+},
+"AL": {
+"lat": 40.65,
+"lon": 20.11,
+"name": "Albania"
+},
+"AM": {
+"lat": 40.46,
+"lon": 44.8,
+"name": "Armenia"
+},
+"AO": {
+"lat": -12.18,
+"lon": 17.98,
+"name": "Angola"
+},
+"AQ": {
+"lat": -79.84,
+"lon": 35.89,
+"name": "Antarctica"
+},
+"AR": {
+"lat": -33.5,
+"lon": -64.17,
+"name": "Argentina"
+},
+"AT": {
+"lat": 47.52,
+"lon": 14.13,
+"name": "Austria"
+},
+"AU": {
+"lat": -24.13,
+"lon": 134.05,
+"name": "Australia"
+},
+"AW": {
+"lat": 12.52,
+"lon": -69.97,
+"name": "Aruba"
+},
+"AZ": {
+"lat": 40.4,
+"lon": 47.21,
+"name": "Azerbaijan"
+},
+"BA": {
+"lat": 44.09,
+"lon": 18.07,
+"name": "Bosnia and Herzegovina"
+},
+"BD": {
+"lat": 24.21,
+"lon": 89.68,
+"name": "Bangladesh"
+},
+"BE": {
+"lat": 50.79,
+"lon": 4.8,
+"name": "Belgium"
+},
+"BF": {
+"lat": 12.67,
+"lon": -1.36,
+"name": "Burkina Faso"
+},
+"BG": {
+"lat": 42.51,
+"lon": 25.16,
+"name": "Bulgaria"
+},
+"BH": {
+"lat": 26.07,
+"lon": 50.55,
+"name": "Bahrain"
+},
+"BI": {
+"lat": -3.33,
+"lon": 29.92,
+"name": "Burundi"
+},
+"BJ": {
+"lat": 10.32,
+"lon": 2.35,
+"name": "Benin"
+},
+"BM": {
+"lat": 32.32,
+"lon": -64.75,
+"name": "Bermuda"
+},
+"BN": {
+"lat": 4.45,
+"lon": 114.55,
+"name": "Brunei"
+},
+"BO": {
+"lat": -16.67,
+"lon": -64.59,
+"name": "Bolivia"
+},
+"BR": {
+"lat": -12.1,
+"lon": -49.56,
+"name": "Brazil"
+},
+"BS": {
+"lat": 26.4,
+"lon": -77.15,
+"name": "Bahamas"
+},
+"BT": {
+"lat": 27.54,
+"lon": 90.04,
+"name": "Bhutan"
+},
+"BW": {
+"lat": -22.1,
+"lon": 24.18,
+"name": "Botswana"
+},
+"BY": {
+"lat": 53.82,
+"lon": 28.42,
+"name": "Belarus"
+},
+"BZ": {
+"lat": 17.2,
+"lon": -88.71,
+"name": "Belize"
+},
+"CA": {
+"lat": 60.32,
+"lon": -101.91,
+"name": "Canada"
+},
+"CD": {
+"lat": -1.86,
+"lon": 23.46,
+"name": "DR Congo"
+},
+"CF": {
+"lat": 6.99,
+"lon": 20.91,
+"name": "Central African Republic"
+},
+"CG": {
+"lat": 0.14,
+"lon": 15.9,
+"name": "Congo"
+},
+"CH": {
+"lat": 46.72,
+"lon": 7.46,
+"name": "Switzerland"
+},
+"CI": {
+"lat": 7.49,
+"lon": -5.57,
+"name": "Côte d'Ivoire"
+},
+"CL": {
+"lat": -38.15,
+"lon": -72.32,
+"name": "Chile"
+},
+"CM": {
+"lat": 4.59,
+"lon": 12.47,
+"name": "Cameroon"
+},
+"CN": {
+"lat": 32.5,
+"lon": 106.34,
+"name": "China"
+},
+"CN-TW": {
+"lat": 23.65,
+"lon": 120.87,
+"name": "Taiwan"
+},
+"CO": {
+"lat": 3.37,
+"lon": -73.17,
+"name": "Colombia"
+},
+"CR": {
+"lat": 10.07,
+"lon": -84.08,
+"name": "Costa Rica"
+},
+"CU": {
+"lat": 21.33,
+"lon": -77.98,
+"name": "Cuba"
+},
+"CV": {
+"lat": 16.0,
+"lon": -24.01,
+"name": "Cabo Verde"
+},
+"CW": {
+"lat": 12.17,
+"lon": -68.99,
+"name": "Curaçao"
+},
+"CY": {
+"lat": 34.91,
+"lon": 33.08,
+"name": "Cyprus"
+},
+"CYN": {
+"lat": 35.22,
+"lon": 33.69,
+"name": "N. Cyprus"
+},
+"CZ": {
+"lat": 49.88,
+"lon": 15.38,
+"name": "Czechia"
+},
+"DE": {
+"lat": 50.96,
+"lon": 9.68,
+"name": "Germany"
+},
+"DJ": {
+"lat": 11.98,
+"lon": 42.5,
+"name": "Djibouti"
+},
+"DK": {
+"lat": 55.97,
+"lon": 9.02,
+"name": "Denmark"
+},
+"DM": {
+"lat": 15.41,
+"lon": -61.37,
+"name": "Dominica"
+},
+"DO": {
+"lat": 19.1,
+"lon": -70.65,
+"name": "Dominican Republic"
+},
+"DZ": {
+"lat": 27.4,
+"lon": 2.81,
+"name": "Algeria"
+},
+"EC": {
+"lat": -1.26,
+"lon": -78.19,
+"name": "Ecuador"
+},
+"EE": {
+"lat": 58.72,
+"lon": 25.87,
+"name": "Estonia"
+},
+"EG": {
+"lat": 26.19,
+"lon": 29.45,
+"name": "Egypt"
+},
+"EH": {
+"lat": 23.97,
+"lon": -12.63,
+"name": "W. Sahara"
+},
+"ER": {
+"lat": 15.79,
+"lon": 38.29,
+"name": "Eritrea"
+},
+"ES": {
+"lat": 40.09,
+"lon": -3.46,
+"name": "Spain"
+},
+"ET": {
+"lat": 8.03,
+"lon": 39.09,
+"name": "Ethiopia"
+},
+"FI": {
+"lat": 63.25,
+"lon": 27.28,
+"name": "Finland"
+},
+"FJ": {
+"lat": -17.83,
+"lon": 177.98,
+"name": "Fiji"
+},
+"FK": {
+"lat": -51.61,
+"lon": -58.74,
+"name": "Falkland Is."
+},
+"FM": {
+"lat": 6.92,
+"lon": 158.16,
+"name": "Micronesia"
+},
+"FO": {
+"lat": 61.89,
+"lon": -6.9,
+"name": "Faroe Islands"
+},
+"FR": {
+"lat": 46.7,
+"lon": 2.55,
+"name": "France"
+},
+"GA": {
+"lat": -0.44,
+"lon": 11.84,
+"name": "Gabon"
+},
+"GB": {
+"lat": 54.4,
+"lon": -2.12,
+"name": "United Kingdom"
+},
+"GD": {
+"lat": 12.12,
+"lon": -61.68,
+"name": "Grenada"
+},
+"GE": {
+"lat": 41.87,
+"lon": 43.74,
+"name": "Georgia"
+},
+"GG": {
+"lat": 49.47,
+"lon": -2.58,
+"name": "Guernsey"
+},
+"GH": {
+"lat": 7.72,
+"lon": -1.04,
+"name": "Ghana"
+},
+"GI": {
+"lat": 36.14,
+"lon": -5.35,
+"name": "Gibraltar"
+},
+"GL": {
+"lat": 74.32,
+"lon": -39.34,
+"name": "Greenland"
+},
+"GM": {
+"lat": 13.64,
+"lon": -15.0,
+"name": "Gambia"
+},
+"GN": {
+"lat": 10.62,
+"lon": -10.02,
+"name": "Guinea"
+},
+"GQ": {
+"lat": 2.33,
+"lon": 8.99,
+"name": "Eq. Guinea"
+},
+"GR": {
+"lat": 39.49,
+"lon": 21.73,
+"name": "Greece"
+},
+"GT": {
+"lat": 14.98,
+"lon": -90.5,
+"name": "Guatemala"
+},
+"GW": {
+"lat": 12.16,
+"lon": -14.52,
+"name": "Guinea-Bissau"
+},
+"GY": {
+"lat": 5.12,
+"lon": -58.94,
+"name": "Guyana"
+},
+"HN": {
+"lat": 14.79,
+"lon": -86.89,
+"name": "Honduras"
+},
+"HR": {
+"lat": 45.81,
+"lon": 16.37,
+"name": "Croatia"
+},
+"HT": {
+"lat": 19.26,
+"lon": -72.22,
+"name": "Haiti"
+},
+"HU": {
+"lat": 47.09,
+"lon": 19.45,
+"name": "Hungary"
+},
+"ID": {
+"lat": -0.95,
+"lon": 101.89,
+"name": "Indonesia"
+},
+"IE": {
+"lat": 53.08,
+"lon": -7.8,
+"name": "Ireland"
+},
+"IL": {
+"lat": 30.91,
+"lon": 34.85,
+"name": "Israel"
+},
+"IM": {
+"lat": 54.24,
+"lon": -4.55,
+"name": "Isle of Man"
+},
+"IN": {
+"lat": 22.69,
+"lon": 79.36,
+"name": "India"
+},
+"IQ": {
+"lat": 33.09,
+"lon": 43.26,
+"name": "Iraq"
+},
+"IR": {
+"lat": 32.17,
+"lon": 54.93,
+"name": "Iran"
+},
+"IS": {
+"lat": 64.78,
+"lon": -18.67,
+"name": "Iceland"
+},
+"IT": {
+"lat": 44.73,
+"lon": 11.08,
+"name": "Italy"
+},
+"JE": {
+"lat": 49.21,
+"lon": -2.13,
+"name": "Jersey"
+},
+"JM": {
+"lat": 18.14,
+"lon": -77.32,
+"name": "Jamaica"
+},
+"JO": {
+"lat": 30.81,
+"lon": 36.38,
+"name": "Jordan"
+},
+"JP": {
+"lat": 36.14,
+"lon": 138.44,
+"name": "Japan"
+},
+"KE": {
+"lat": 0.55,
+"lon": 37.91,
+"name": "Kenya"
+},
+"KG": {
+"lat": 41.67,
+"lon": 74.53,
+"name": "Kyrgyzstan"
+},
+"KH": {
+"lat": 12.65,
+"lon": 104.5,
+"name": "Cambodia"
+},
+"KI": {
+"lat": 1.87,
+"lon": -157.36,
+"name": "Kiribati"
+},
+"KM": {
+"lat": -11.65,
+"lon": 43.33,
+"name": "Comoros"
+},
+"KN": {
+"lat": 17.31,
+"lon": -62.73,
+"name": "Saint Kitts and Nevis"
+},
+"KP": {
+"lat": 39.89,
+"lon": 126.44,
+"name": "North Korea"
+},
+"KR": {
+"lat": 36.38,
+"lon": 128.13,
+"name": "South Korea"
+},
+"KW": {
+"lat": 29.41,
+"lon": 47.31,
+"name": "Kuwait"
+},
+"KY": {
+"lat": 19.31,
+"lon": -81.25,
+"name": "Cayman Islands"
+},
+"KZ": {
+"lat": 49.05,
+"lon": 68.69,
+"name": "Kazakhstan"
+},
+"LA": {
+"lat": 19.43,
+"lon": 102.53,
+"name": "Laos"
+},
+"LB": {
+"lat": 34.13,
+"lon": 35.99,
+"name": "Lebanon"
+},
+"LC": {
+"lat": 13.91,
+"lon": -60.98,
+"name": "Saint Lucia"
+},
+"LI": {
+"lat": 47.17,
+"lon": 9.56,
+"name": "Liechtenstein"
+},
+"LK": {
+"lat": 7.58,
+"lon": 80.7,
+"name": "Sri Lanka"
+},
+"LR": {
+"lat": 6.45,
+"lon": -9.46,
+"name": "Liberia"
+},
+"LS": {
+"lat": -29.48,
+"lon": 28.25,
+"name": "Lesotho"
+},
+"LT": {
+"lat": 55.1,
+"lon": 24.09,
+"name": "Lithuania"
+},
+"LU": {
+"lat": 49.73,
+"lon": 6.08,
+"name": "Luxembourg"
+},
+"LV": {
+"lat": 57.07,
+"lon": 25.46,
+"name": "Latvia"
+},
+"LY": {
+"lat": 26.64,
+"lon": 18.01,
+"name": "Libya"
+},
+"MA": {
+"lat": 31.65,
+"lon": -7.19,
+"name": "Morocco"
+},
+"MC": {
+"lat": 43.75,
+"lon": 7.41,
+"name": "Monaco"
+},
+"MD": {
+"lat": 47.43,
+"lon": 28.49,
+"name": "Moldova"
+},
+"ME": {
+"lat": 42.8,
+"lon": 19.14,
+"name": "Montenegro"
+},
+"MG": {
+"lat": -18.63,
+"lon": 46.7,
+"name": "Madagascar"
+},
+"MH": {
+"lat": 7.13,
+"lon": 171.18,
+"name": "Marshall Islands"
+},
+"MK": {
+"lat": 41.56,
+"lon": 21.56,
+"name": "North Macedonia"
+},
+"ML": {
+"lat": 18.69,
+"lon": -2.04,
+"name": "Mali"
+},
+"MM": {
+"lat": 21.57,
+"lon": 95.8,
+"name": "Myanmar"
+},
+"MN": {
+"lat": 46.0,
+"lon": 104.15,
+"name": "Mongolia"
+},
+"MO": {
+"lat": 22.2,
+"lon": 113.54,
+"name": "Macao"
+},
+"MR": {
+"lat": 19.59,
+"lon": -9.74,
+"name": "Mauritania"
+},
+"MT": {
+"lat": 35.9,
+"lon": 14.51,
+"name": "Malta"
+},
+"MU": {
+"lat": -20.28,
+"lon": 57.58,
+"name": "Mauritius"
+},
+"MV": {
+"lat": 3.2,
+"lon": 73.22,
+"name": "Maldives"
+},
+"MW": {
+"lat": -13.39,
+"lon": 33.61,
+"name": "Malawi"
+},
+"MX": {
+"lat": 23.92,
+"lon": -102.29,
+"name": "Mexico"
+},
+"MY": {
+"lat": 2.53,
+"lon": 113.84,
+"name": "Malaysia"
+},
+"MZ": {
+"lat": -13.94,
+"lon": 37.84,
+"name": "Mozambique"
+},
+"NA": {
+"lat": -20.58,
+"lon": 17.11,
+"name": "Namibia"
+},
+"NC": {
+"lat": -21.06,
+"lon": 165.08,
+"name": "New Caledonia"
+},
+"NE": {
+"lat": 17.45,
+"lon": 9.5,
+"name": "Niger"
+},
+"NG": {
+"lat": 9.44,
+"lon": 7.5,
+"name": "Nigeria"
+},
+"NI": {
+"lat": 12.67,
+"lon": -85.07,
+"name": "Nicaragua"
+},
+"NL": {
+"lat": 52.42,
+"lon": 5.61,
+"name": "Netherlands"
+},
+"NO": {
+"lat": 61.36,
+"lon": 9.68,
+"name": "Norway"
+},
+"NP": {
+"lat": 28.3,
+"lon": 83.64,
+"name": "Nepal"
+},
+"NR": {
+"lat": -0.52,
+"lon": 166.93,
+"name": "Nauru"
+},
+"NZ": {
+"lat": -39.76,
+"lon": 172.79,
+"name": "New Zealand"
+},
+"OM": {
+"lat": 22.12,
+"lon": 57.34,
+"name": "Oman"
+},
+"PA": {
+"lat": 8.72,
+"lon": -80.35,
+"name": "Panama"
+},
+"PE": {
+"lat": -12.98,
+"lon": -72.9,
+"name": "Peru"
+},
+"PG": {
+"lat": -5.7,
+"lon": 143.91,
+"name": "Papua New Guinea"
+},
+"PH": {
+"lat": 11.2,
+"lon": 122.47,
+"name": "Philippines"
+},
+"PK": {
+"lat": 29.33,
+"lon": 68.55,
+"name": "Pakistan"
+},
+"PL": {
+"lat": 51.99,
+"lon": 19.49,
+"name": "Poland"
+},
+"PR": {
+"lat": 18.23,
+"lon": -66.48,
+"name": "Puerto Rico"
+},
+"PS": {
+"lat": 32.05,
+"lon": 35.29,
+"name": "Palestine"
+},
+"PT": {
+"lat": 39.61,
+"lon": -8.27,
+"name": "Portugal"
+},
+"PW": {
+"lat": 7.51,
+"lon": 134.58,
+"name": "Palau"
+},
+"PY": {
+"lat": -21.67,
+"lon": -60.15,
+"name": "Paraguay"
+},
+"QA": {
+"lat": 25.24,
+"lon": 51.14,
+"name": "Qatar"
+},
+"RO": {
+"lat": 45.73,
+"lon": 24.97,
+"name": "Romania"
+},
+"RS": {
+"lat": 44.19,
+"lon": 20.79,
+"name": "Serbia"
+},
+"RU": {
+"lat": 58.25,
+"lon": 44.69,
+"name": "Russia"
+},
+"RW": {
+"lat": -1.9,
+"lon": 30.1,
+"name": "Rwanda"
+},
+"SA": {
+"lat": 23.81,
+"lon": 44.7,
+"name": "Saudi Arabia"
+},
+"SB": {
+"lat": -8.03,
+"lon": 159.17,
+"name": "Solomon Is."
+},
+"SC": {
+"lat": -4.68,
+"lon": 55.49,
+"name": "Seychelles"
+},
+"SD": {
+"lat": 16.33,
+"lon": 29.26,
+"name": "Sudan"
+},
+"SE": {
+"lat": 65.86,
+"lon": 19.02,
+"name": "Sweden"
+},
+"SG": {
+"lat": 1.35,
+"lon": 103.82,
+"name": "Singapore"
+},
+"SI": {
+"lat": 46.06,
+"lon": 14.92,
+"name": "Slovenia"
+},
+"SK": {
+"lat": 48.73,
+"lon": 19.05,
+"name": "Slovakia"
+},
+"SL": {
+"lat": 8.62,
+"lon": -11.76,
+"name": "Sierra Leone"
+},
+"SM": {
+"lat": 43.94,
+"lon": 12.46,
+"name": "San Marino"
+},
+"SN": {
+"lat": 15.14,
+"lon": -14.78,
+"name": "Senegal"
+},
+"SO": {
+"lat": 3.57,
+"lon": 45.19,
+"name": "Somalia"
+},
+"SOL": {
+"lat": 9.44,
+"lon": 46.73,
+"name": "Somaliland"
+},
+"SR": {
+"lat": 4.14,
+"lon": -55.91,
+"name": "Suriname"
+},
+"SS": {
+"lat": 7.23,
+"lon": 30.39,
+"name": "S. Sudan"
+},
+"ST": {
+"lat": 0.19,
+"lon": 6.61,
+"name": "Sao Tome and Principe"
+},
+"SV": {
+"lat": 13.69,
+"lon": -88.89,
+"name": "El Salvador"
+},
+"SY": {
+"lat": 35.01,
+"lon": 38.28,
+"name": "Syria"
+},
+"SZ": {
+"lat": -26.53,
+"lon": 31.47,
+"name": "Eswatini"
+},
+"TC": {
+"lat": 21.69,
+"lon": -71.8,
+"name": "Turks and Caicos Islands"
+},
+"TD": {
+"lat": 15.14,
+"lon": 18.65,
+"name": "Chad"
+},
+"TF": {
+"lat": -49.3,
+"lon": 69.12,
+"name": "Fr. S. Antarctic Lands"
+},
+"TG": {
+"lat": 8.81,
+"lon": 1.06,
+"name": "Togo"
+},
+"TH": {
+"lat": 15.46,
+"lon": 101.07,
+"name": "Thailand"
+},
+"TJ": {
+"lat": 38.2,
+"lon": 72.59,
+"name": "Tajikistan"
+},
+"TL": {
+"lat": -8.8,
+"lon": 125.85,
+"name": "Timor-Leste"
+},
+"TM": {
+"lat": 39.86,
+"lon": 58.68,
+"name": "Turkmenistan"
+},
+"TN": {
+"lat": 33.69,
+"lon": 9.01,
+"name": "Tunisia"
+},
+"TO": {
+"lat": -21.18,
+"lon": -175.2,
+"name": "Tonga"
+},
+"TR": {
+"lat": 39.35,
+"lon": 34.51,
+"name": "Türkiye"
+},
+"TT": {
+"lat": 11.0,
+"lon": -60.92,
+"name": "Trinidad and Tobago"
+},
+"TV": {
+"lat": -8.52,
+"lon": 179.2,
+"name": "Tuvalu"
+},
+"TW": {
+"lat": 23.7,
+"lon": 121.0,
+"name": "Taiwan"
+},
+"TZ": {
+"lat": -6.05,
+"lon": 34.96,
+"name": "Tanzania"
+},
+"UA": {
+"lat": 49.72,
+"lon": 32.14,
+"name": "Ukraine"
+},
+"UG": {
+"lat": 1.97,
+"lon": 32.95,
+"name": "Uganda"
+},
+"US": {
+"lat": 39.54,
+"lon": -97.48,
+"name": "United States"
+},
+"UY": {
+"lat": -32.96,
+"lon": -55.97,
+"name": "Uruguay"
+},
+"UZ": {
+"lat": 41.69,
+"lon": 64.01,
+"name": "Uzbekistan"
+},
+"VC": {
+"lat": 13.25,
+"lon": -61.2,
+"name": "Saint Vincent and the Grenadines"
+},
+"VE": {
+"lat": 7.18,
+"lon": -64.6,
+"name": "Venezuela"
+},
+"VG": {
+"lat": 18.42,
+"lon": -64.64,
+"name": "British Virgin Islands"
+},
+"VI": {
+"lat": 18.34,
+"lon": -64.93,
+"name": "U.S. Virgin Islands"
+},
+"VN": {
+"lat": 21.72,
+"lon": 105.39,
+"name": "Vietnam"
+},
+"VU": {
+"lat": -15.37,
+"lon": 166.91,
+"name": "Vanuatu"
+},
+"WS": {
+"lat": -13.76,
+"lon": -172.1,
+"name": "Samoa"
+},
+"XK": {
+"lat": 42.59,
+"lon": 20.86,
+"name": "Kosovo"
+},
+"YE": {
+"lat": 15.33,
+"lon": 45.87,
+"name": "Yemen"
+},
+"ZA": {
+"lat": -29.71,
+"lon": 23.67,
+"name": "South Africa"
+},
+"ZM": {
+"lat": -14.66,
+"lon": 26.4,
+"name": "Zambia"
+},
+"ZW": {
+"lat": -18.91,
+"lon": 29.93,
+"name": "Zimbabwe"
+}
+}

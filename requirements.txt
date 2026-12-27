@@ -1,0 +1,5 @@
+# Sable needs only the Python 3.10+ standard library.
+# Desktop window (recommended):  pip install -r requirements-desktop.txt   (pywebview; uses the built-in WebView2 on Windows)
+# Plain local web server:        python app.py --web
+# Just run:                      python app.py   (desktop window when pywebview is installed, else your browser)
+# Optional: Ollama or another local OpenAI-compatible server for richer alert explanations.

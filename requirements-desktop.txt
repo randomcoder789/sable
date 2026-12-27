@@ -1,0 +1,4 @@
+# Desktop window for Sable.
+# Uses the built-in WebView2 on Windows 10/11, WKWebView on macOS and WebKitGTK on Linux.
+# The plain local web server (python app.py --web) needs only requirements.txt.
+pywebview>=5.0

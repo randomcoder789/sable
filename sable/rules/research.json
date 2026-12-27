@@ -1,0 +1,435 @@
+{
+ "updated": "2026-12-25",
+ "intro": "Sable 2.3.0 (25 December 2026) adds two Bug Bounty upgrades. Deep hunts build a model of the target first, then run one targeted hunt per flaw class: access control, business logic, multi-step chains, API and cloud boundaries, and AI/LLM features. Every finding needs a reproduction chain that works on fresh requests; findings without one are dropped, and the rest are ranked by impact. The OpenRouter agent swarm runs nine agents on a shared finding board, queue and tried memory, with lead handoff, dedupe and a stop rule based on coverage of the planner's map. A free OpenRouter key is enough. Agents inherit the scope guard, request budget and rate limit, and nothing is submitted automatically. Everything from 2.2.0 keeps working.",
+ "stars_note": "Star counts come from the GitHub REST API on 25 December 2026. Archived projects are listed so you can see why Sable does not depend on them. Ideas and check logic are re-implemented; no third-party code or rule set is bundled except Sable's own rule files. Round 2 added detection rules mapped to MITRE ATT&CK and tool-abuse checks mapped to the OWASP Top 10 for LLM Applications 2026 (LLM01, LLM06) and MITRE ATLAS.",
+ "projects": [
+  {
+   "name": "Trivy",
+   "repo": "https://github.com/aquasecurity/trivy",
+   "stars": "41,361",
+   "status": "Active",
+   "what": "Finds vulnerabilities, secrets, misconfigurations and SBOM issues in containers, filesystems and repos.",
+   "use": "Dependency check via OSV.dev, secret rules and risky-configuration rules."
+  },
+  {
+   "name": "Nuclei",
+   "repo": "https://github.com/projectdiscovery/nuclei",
+   "stars": "34,016",
+   "status": "Active",
+   "what": "Template-driven active vulnerability scanner for live targets.",
+   "use": "Deliberately not bundled: active scanning of live targets is out of scope for a safe-by-default desktop app."
+  },
+  {
+   "name": "Gitleaks",
+   "repo": "https://github.com/gitleaks/gitleaks",
+   "stars": "32,110",
+   "status": "Active",
+   "what": "Scans git repos and files for hard-coded secrets.",
+   "use": "Secret rules (cloud keys, private keys, tokens, cards) with redacted evidence."
+  },
+  {
+   "name": "Promptfoo",
+   "repo": "https://github.com/promptfoo/promptfoo",
+   "stars": "28,837",
+   "status": "Active (OpenAI acquisition announced Mar 2026)",
+   "what": "Tests and red-teams LLM prompts and apps with scored test suites.",
+   "use": "The guard self-test reports caught, blocked, false-flag and pass-rate metrics in the same style."
+  },
+  {
+   "name": "osquery",
+   "repo": "https://github.com/osquery/osquery",
+   "stars": "23,913",
+   "status": "Active",
+   "what": "SQL-based instrumentation of processes, sockets, users and files on endpoints.",
+   "use": "Endpoint and connection snapshots mirror its process, socket and account tables (no SQL engine)."
+  },
+  {
+   "name": "Semgrep",
+   "repo": "https://github.com/semgrep/semgrep",
+   "stars": "18,489",
+   "status": "Active",
+   "what": "Fast static analysis with readable pattern rules.",
+   "use": "Risky-code rules in sable/rules/code_rules.json."
+  },
+  {
+   "name": "Wazuh",
+   "repo": "https://github.com/wazuh/wazuh",
+   "stars": "18,408",
+   "status": "Active (v5.0.0, 15 Dec 2026)",
+   "what": "Open-source SIEM/XDR: log collection, file integrity monitoring, compliance.",
+   "use": "Log analyzer, file integrity baselines and deduplicated alerts follow its ideas in one local app."
+  },
+  {
+   "name": "OWASP ZAP",
+   "repo": "https://github.com/zaproxy/zaproxy",
+   "stars": "16,565",
+   "status": "Active",
+   "what": "Web application security scanner and intercepting proxy.",
+   "use": "Not bundled: it needs a running target and is active testing."
+  },
+  {
+   "name": "garak",
+   "repo": "https://github.com/NVIDIA/garak",
+   "stars": "13,040",
+   "status": "Active",
+   "what": "LLM vulnerability scanner with probes for jailbreaks, leaks and misuse.",
+   "use": "Guard self-test uses a bundled 54-sample corpus (34 attacks, 20 benign) like a mini probe run."
+  },
+  {
+   "name": "SigmaHQ Sigma",
+   "repo": "https://github.com/SigmaHQ/sigma",
+   "stars": "11,811",
+   "status": "Active",
+   "what": "Vendor-neutral detection rules for SIEMs.",
+   "use": "18 Sigma-style log rules in sable/rules/log_rules.json, mapped to MITRE ATT&CK."
+  },
+  {
+   "name": "OpenCTI",
+   "repo": "https://github.com/OpenCTI-Platform/opencti",
+   "stars": "10,682",
+   "status": "Active",
+   "what": "Cyber threat-intelligence knowledge base built on STIX 2.1.",
+   "use": "The event model normalises KEV, NVD, OTX, URLhaus, ThreatFox and news into one timeline."
+  },
+  {
+   "name": "YARA",
+   "repo": "https://github.com/VirusTotal/yara",
+   "stars": "10,127",
+   "status": "Active",
+   "what": "Pattern-matching engine for malware rules.",
+   "use": "YARA-style signature rules in sable/rules/file_rules.json with a pure-Python matcher."
+  },
+  {
+   "name": "Falco",
+   "repo": "https://github.com/falcosecurity/falco",
+   "stars": "9,746",
+   "status": "Active",
+   "what": "Runtime threat detection for hosts, containers and cloud (eBPF).",
+   "use": "Not bundled: it needs kernel hooks. Sable's endpoint check flags suspicious process patterns instead."
+  },
+  {
+   "name": "Zeek",
+   "repo": "https://github.com/zeek/zeek",
+   "stars": "8,402",
+   "status": "Active",
+   "what": "Network security monitor that turns traffic into rich connection, DNS, HTTP and TLS logs.",
+   "use": "pcap analysis summarises flows, DNS, HTTP requests and TLS server names like Zeek logs."
+  },
+  {
+   "name": "Suricata",
+   "repo": "https://github.com/OISF/suricata",
+   "stars": "7,084",
+   "status": "Active",
+   "what": "High-speed IDS/IPS and network security monitoring with rule sets.",
+   "use": "pcap checks (blocklisted IPs/domains, cleartext logins, scan patterns) are a small in-process subset."
+  },
+  {
+   "name": "MISP",
+   "repo": "https://github.com/MISP/MISP",
+   "stars": "6,825",
+   "status": "Active",
+   "what": "Threat-intelligence sharing platform for indicators and events.",
+   "use": "IOC feeds, the local blocklist and the watchlist follow its indicator-sharing model."
+  },
+  {
+   "name": "Velociraptor",
+   "repo": "https://github.com/Velocidex/velociraptor",
+   "stars": "4,645",
+   "status": "Active",
+   "what": "Endpoint DFIR: query and collect artefacts at scale.",
+   "use": "The read-only endpoint snapshot (processes, ports, startup, accounts) follows its triage idea."
+  },
+  {
+   "name": "PurpleLlama",
+   "repo": "https://github.com/meta-llama/PurpleLlama",
+   "stars": "4,541",
+   "status": "Active",
+   "what": "Meta's LLM safety tools: Llama Guard, Prompt Guard, CyberSecEval.",
+   "use": "Not bundled (needs models); guard categories align with the OWASP Top 10 for LLM apps."
+  },
+  {
+   "name": "TheHive",
+   "repo": "https://github.com/TheHive-Project/TheHive",
+   "stars": "3,953",
+   "status": "Archived (Jul 2025)",
+   "what": "Security incident response platform: cases and alert management.",
+   "use": "Alert list, statuses, notes and explanations. No multi-user case management."
+  },
+  {
+   "name": "LLM Guard",
+   "repo": "https://github.com/protectai/llm-guard",
+   "stars": "3,232",
+   "status": "Archived (Jul 2026)",
+   "what": "Input and output scanners for LLM applications.",
+   "use": "AI firewall categories (injection, secrets, toxicity, output risks) are inspired by it, in stdlib Python."
+  },
+  {
+   "name": "agentic_security",
+   "repo": "https://github.com/msoedov/agentic_security",
+   "stars": "2,097",
+   "status": "Active",
+   "what": "AI red-team scanner for agents and LLM apps.",
+   "use": "Self-test and OWASP mapping; no live agent scanning."
+  },
+  {
+   "name": "OWASP LLM Top 10",
+   "repo": "https://github.com/OWASP/www-project-top-10-for-large-language-model-applications",
+   "stars": "1,561",
+   "status": "Active",
+   "what": "Official repo for the OWASP Top 10 for LLM Applications (2026 list published Aug 2026).",
+   "use": "AI firewall findings carry LLM01..LLM10 (2026) references."
+  },
+  {
+   "name": "Rebuff",
+   "repo": "https://github.com/protectai/rebuff",
+   "stars": "1,537",
+   "status": "Archived (Aug 2024)",
+   "what": "Prompt-injection detector using heuristics, a model and probe tokens.",
+   "use": "Inspired the layered-heuristics approach; not bundled."
+  }
+ ],
+ "skills": [
+  {
+   "skill": "Incident response",
+   "evidence": "77% of 215 SOC analyst job ads (CyberHire, 23 Dec 2026).",
+   "how": "Log and file findings carry plain 'Next' steps; the Alerts page keeps a hash-chained evidence log, exports an evidence bundle and drafts a report; the Australia page links ReportCyber, IDCARE and Scamwatch."
+  },
+  {
+   "skill": "SIEM / log analysis",
+   "evidence": "73% of ads; SANS 2025 SOC Survey: SIEM is the top technical skill employers seek (43%).",
+   "how": "Log analyzer with 18 Sigma-style rules, alert dedupe and a searchable alert list."
+  },
+  {
+   "skill": "Alert triage",
+   "evidence": "49% of ads.",
+   "how": "Alerts sorted by severity, status workflow (open, acknowledged, resolved), notes and explanations, plus the AI Agent briefing that ranks open alerts and explains what to do first."
+  },
+  {
+   "skill": "Documentation and report writing",
+   "evidence": "48% of ads (59% of entry and mid-level ads).",
+   "how": "Analyst notes, one-click Markdown and PDF report, one-click evidence bundle (ZIP) and a report draft for ReportCyber or police."
+  },
+  {
+   "skill": "EDR / XDR",
+   "evidence": "47% of ads.",
+   "how": "Read-only endpoint snapshot: processes, listening ports, startup items, accounts, findings."
+  },
+  {
+   "skill": "Threat intelligence",
+   "evidence": "44% of ads; SANS 2025: 69% of SOCs use CTI for incident response.",
+   "how": "Live KEV, NVD, OpenPhish, SANS ISC, abuse.ch and OTX feeds, world map, blocklists, watchlist, Australian context and Australian incidents from feeds."
+  },
+  {
+   "skill": "Firewalls and IDS",
+   "evidence": "39% of ads.",
+   "how": "Hardening check with auto-fix suggestions, connection snapshot, pcap checks, Advanced Detection web/API and lateral-movement rules, an IP blocklist with firewall rules and per-alert-type auto-response rules."
+  },
+  {
+   "skill": "Playbooks",
+   "evidence": "38% of ads.",
+   "how": "Hardening checklists for Windows, Linux/Flux OS, home network, AI safety and accounts with copyable commands."
+  },
+  {
+   "skill": "Threat hunting",
+   "evidence": "35% of ads.",
+   "how": "Event search, time and severity filters, pcap tables, file-integrity baselines."
+  },
+  {
+   "skill": "Forensics",
+   "evidence": "34% of ads.",
+   "how": "Static file triage: hashes, file type, entropy, PE sections and imports, embedded indicators."
+  },
+  {
+   "skill": "MITRE ATT&CK",
+   "evidence": "27% of ads; OWASP LLM Top 10 and MITRE ATLAS appear in AI security analyst ads.",
+   "how": "Log, file and host findings include ATT&CK IDs; AI findings include LLM Top 10 2026 and ATLAS IDs."
+  },
+  {
+   "skill": "Packet analysis",
+   "evidence": "27% of ads.",
+   "how": "pcap analysis: protocols, talkers, conversations, DNS queries, HTTP requests, TLS SNI."
+  },
+  {
+   "skill": "Python and PowerShell",
+   "evidence": "26% and 20% of ads.",
+   "how": "Sable is pure Python 3.10+ stdlib; Windows guidance uses PowerShell commands."
+  },
+  {
+   "skill": "Vulnerability management",
+   "evidence": "Trivy-style dependency and installed-software matching; CISA KEV is the US list of vulnerabilities known to be exploited.",
+   "how": "Installed Software page matches installed packages against CISA KEV, OSV.dev (version-exact on Ubuntu/Debian) and NVD."
+  },
+  {
+   "skill": "Alert triage and evidence handling",
+   "evidence": "SOC analysts triage alerts and keep evidence; hash-chained logs, evidence bundles and report drafts are standard blue-team practice.",
+   "how": "Per-alert-type auto-response rules, an IP blocklist with firewall rules, a hash-chained evidence log, a ZIP evidence bundle and report drafts."
+  }
+ ],
+ "sources": [
+  {
+   "name": "GitHub REST API",
+   "url": "https://api.github.com",
+   "note": "Repository stars, descriptions and last push dates read on 25 Dec 2026."
+  },
+  {
+   "name": "CyberHire: What employers want from SOC analysts in 2026 (215 job ads)",
+   "url": "https://cyber-hire.com/blog/soc-analyst-job-ads-2026",
+   "note": "23 Dec 2026. Skill mentions across 215 SOC analyst ads from 173 employers."
+  },
+  {
+   "name": "SANS 2025 SOC Survey",
+   "url": "https://www.sans.org/white-papers/sans-2025-soc-survey",
+   "note": "July 2025. SIEM top hiring skill (43%); 69% use CTI mainly for incident response."
+  },
+  {
+   "name": "OWASP Top 10 for LLM Applications 2026",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "note": "2026 list (published Aug 2026) used for AI firewall category references."
+  },
+  {
+   "name": "MITRE ATLAS",
+   "url": "https://atlas.mitre.org/",
+   "note": "Adversarial threat landscape for AI systems; technique IDs in AI findings."
+  },
+  {
+   "name": "CISA Known Exploited Vulnerabilities catalog",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "note": "Free public JSON feed."
+  },
+  {
+   "name": "NIST National Vulnerability Database (NVD) API",
+   "url": "https://nvd.nist.gov/developers/vulnerabilities",
+   "note": "Critical CVEs of the last 7 days; optional free API key."
+  },
+  {
+   "name": "OpenPhish public feed",
+   "url": "https://openphish.com/",
+   "note": "Free phishing URL feed used for the blocklist and link checks."
+  },
+  {
+   "name": "SANS Internet Storm Center",
+   "url": "https://isc.sans.edu/",
+   "note": "Threat intel feed with attack source IPs seen by its sensors."
+  },
+  {
+   "name": "abuse.ch (URLhaus, ThreatFox, MalwareBazaar)",
+   "url": "https://abuse.ch/",
+   "note": "Free with an Auth-Key from auth.abuse.ch."
+  },
+  {
+   "name": "AlienVault OTX",
+   "url": "https://otx.alienvault.com/",
+   "note": "Free pulses with targeted countries; needs a free API key."
+  },
+  {
+   "name": "OSV.dev",
+   "url": "https://osv.dev/",
+   "note": "Open source vulnerability database queried with package name and version only."
+  },
+  {
+   "name": "News RSS: The Hacker News, BleepingComputer, Krebs on Security, SecurityWeek, Dark Reading",
+   "url": "https://thehackernews.com/",
+   "note": "Public RSS feeds; links open at the original site."
+  },
+  {
+   "name": "Natural Earth (public domain)",
+   "url": "https://www.naturalearthdata.com/",
+   "note": "1:110m country outlines for the offline world map."
+  },
+  {
+   "name": "Flux OS",
+   "url": "https://github.com/randomcoder789/flux-os",
+   "note": "Matt's Linux OS with Flux Red. Sable is separate software that can plug in later."
+  },
+  {
+   "name": "Woolworths Group ASX announcement, 4 December 2026",
+   "url": "https://announcements.asx.com.au/asxpdf/20261204/pdf/077gx3xp5414tp.pdf",
+   "note": "First report of unauthorised access to a customer database with about 14 million member/customer records."
+  },
+  {
+   "name": "Woolworths Group newsroom: cyber incident update",
+   "url": "https://www.woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/woolworths-group-cyber-incident-update.html",
+   "note": "Company updates including the second criminal cyber attack (8 December 2026) and systems taken offline."
+  },
+  {
+   "name": "ABC News, 5 December 2026: Woolworths warns of scam attacks",
+   "url": "https://www.abc.net.au/news/2026-12-05/woolworths-warns-of-scam-attacks-after-customers-data-leaked/107465300",
+   "note": "Scam messages impersonating Woolworths and Everyday Rewards after the leak."
+  },
+  {
+   "name": "ABC News, 10 December 2026: scam emails after cyber attack",
+   "url": "https://www.abc.net.au/news/2026-12-10/woolworths-shoppers-get-scam-emails-after-cyber-attack/107473208",
+   "note": "Reported listing of data of about 10.3 million people and scam emails to shoppers."
+  },
+  {
+   "name": "Reuters, 4 December 2026: Woolworths cyber incident",
+   "url": "https://www.reuters.com/5f374b32b07b/world/asia-pacific/woolworths-says-cyber-incident-exposed-database-14-million-member-records-2026-12-04",
+   "note": "Independent report of the database exposure."
+  },
+  {
+   "name": "Woolworths Group ASX announcement, 16 December 2026",
+   "url": "https://announcements.asx.com.au/asxpdf/20261216/pdf/077xnpz4glsbv1.pdf",
+   "note": "Update while online systems were still offline; Woolworths never asks for passwords or banking details."
+  },
+  {
+   "name": "ReportCyber (ASD / ACSC)",
+   "url": "https://www.cyber.gov.au/report-and-recover/report",
+   "note": "Australian government cybercrime and online fraud reporting. Australian Cyber Security Hotline 1300 292 371."
+  },
+  {
+   "name": "ACSC / Australian Signals Directorate",
+   "url": "https://www.cyber.gov.au/",
+   "note": "Alerts, advisories and guidance for Australian homes and businesses."
+  },
+  {
+   "name": "IDCARE",
+   "url": "https://www.idcare.org/contact",
+   "note": "Free Australian identity and cyber support service, 1800 595 160."
+  },
+  {
+   "name": "Scamwatch (ACCC)",
+   "url": "https://scamwatch.gov.au/report-a-scam",
+   "note": "Report scams and read Australian scam alerts."
+  },
+  {
+   "name": "OAIC: report a data breach",
+   "url": "https://www.oaic.gov.au/privacy/notifiable-data-breaches/report-a-data-breach",
+   "note": "Office of the Australian Information Commissioner: privacy and notifiable data breaches."
+  },
+  {
+   "name": "eSafety Commissioner",
+   "url": "https://www.esafety.gov.au/report",
+   "note": "Report online abuse and image-based abuse."
+  },
+  {
+   "name": "State and territory police (non-emergency 131 444)",
+   "url": "https://www.police.nsw.gov.au/crime/frauds_and_scams",
+   "note": "Links for NSW, VIC, QLD, WA, SA, TAS, NT and ACT are stored in sable/rules/australia.json; emergency 000."
+  },
+  {
+   "name": "MITRE ATT&CK",
+   "url": "https://attack.mitre.org/",
+   "note": "Technique IDs on the 43 advanced detection rules."
+  }
+ ],
+ "not_done": [
+  "No malware sandbox or live network capture. File triage is static only, and packet capture analysis works on capture files you provide.",
+  "Real firewall rule enforcement needs administrator/root rights and was not testable in the Linux sandbox without root; the IP still goes on Sable's blocklist.",
+  "OS-level account locking and real process killing are implemented with guardrails but only the record-only / safe paths were tested here. Windows and macOS branches of endpoint, hardening and fix commands need a real PC.",
+  "A live local LLM (Ollama or LM Studio) polishing an AI Agent briefing was not tested end to end; the offline analyst and the automatic fallback were.",
+  "Key-gated feeds (URLhaus, ThreatFox, OTX, MalwareBazaar) and NVD detail with an API key need free keys. NVD without a key uses cached data only.",
+  "Australian government sites (cyber.gov.au, scamwatch.gov.au, OAIC) were unreachable or returned 403 from the sandbox, so the Australia page uses curated guidance checked December 2026 with official links; confirm on the official sites.",
+  "On systems without dpkg, CISA KEV matching is a package-name hint, not version-exact. Name matching is deliberately strict and skips helper packages such as *-common.",
+  "No live packet capture, no kernel runtime agent, no active vulnerability scanning or exploitation, and no real-time whole-disk monitoring: detection runs on logs you paste, files you point it at, or log files the AI Agent watches.",
+  "Deepfake and voice-clone checks are script and metadata indicators plus a checklist, not a model. AI-text scoring is a weak style heuristic, not proof.",
+  "Single user, no login: meant for 127.0.0.1. The evidence bundle and report draft are not legal documents and nothing is sent automatically. No multi-user case management, scheduled reports or email.",
+  "HackerOne and Bugcrowd account API calls (programs, briefs, scopes) were not tested with a real account token here; the public program mirrors, public scope pages and Crowdstream were tested. Bugcrowd scope fields are parsed defensively because the brief shape is not documented.",
+  "The Windows Sable.exe and the Linux desktop binary are built by the GitHub Actions workflow (PyInstaller + pywebview) and were not run on a Windows or Linux desktop here. The desktop window code path is untested in the sandbox; the plain server mode, self-test and smoke test were run.",
+  "The bug hunter ran against a local test server with seeded bugs (11 of 13 checks fire there; TLS and subdomain-takeover hints need live DNS and certificates and were tested as pure analysers only). Use it only on programs you are allowed to test.",
+  "OpenRouter was tested against a local mock server that copies the OpenRouter API shape (model list, chat completions, 429 with Retry-After). A live run with a real free OpenRouter key was not done here. The swarm also runs with built-in rule-based agents when no key is set.",
+  "Deep hunts and the swarm send read-only GET requests only. Write flows such as coupon reuse, refunds, state-machine skips or GraphQL mutations are reasoned about from what GET responses expose; no POST, PUT, PATCH or DELETE is sent to a target.",
+  "The Windows Sable.exe and the Linux desktop binary are still built by GitHub Actions and were not run on a desktop here. The v2.3.0 preview checks ran in a browser against the local server."
+ ],
+ "flux": "Sable is separate software with its own repository (github.com/randomcoder789/sable); it is not part of flux-os. Flux OS already ships Flux Red, so Sable sits beside it as the local desktop and web desk on Windows or on Flux. Because it is pure Python stdlib and serves a browser UI, it needs no QML modules and no system packages. Later, Flux Red can call Sable's JSON API (for example POST /api/ai/guard before text goes to a model, /api/phishing/check for links, and /api/intel/events for the world picture) or simply launch app.py alongside it.",
+ "version": "2.3.0"
+}
